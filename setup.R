@@ -4,11 +4,11 @@
 
 # Here we list the packages by name, CRAN is easier than GITHUB
 packages = list(
-  CRAN = c("remotes", "usethis", "ggplot2", "readr", "tidyr", "tidymodels",  
-           
-           "imager", "stars", "rnaturalearth", "robis", "httr", "httr2", "yaml",
-           "spatialsample", "workflowsets", "effectplots", "ranger", "ggokabeito",
-           "bundle", "butcher",  "tidysdm", "sf", "dplyr", "patchwork", "pdp"),
+  CRAN = c("bundle", "butcher", "dplyr", "effectplots", "ggokabeito", 
+           "ggplot2", "httr", "httr2", "imager", "patchwork", "pdp", "ranger", 
+           "readr", "remotes", "rlang", "rnaturalearth", "robis", "sf", 
+           "spatialsample", "stars", "tidymodels", "tidyr", "tidysdm", "usethis", 
+           "workflowsets", "yaml"),
   GITHUB = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
     maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),

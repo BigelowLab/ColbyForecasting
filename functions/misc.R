@@ -1,3 +1,29 @@
+factor_class = function(x,
+                        levels = c("presence", "background")){
+  #' Given a character vector of 
+  #' 
+  #' @param x charcater vector
+  #' @param levels chr, the factor (grouping) levels
+  #' @return factor
+  
+  u = unique(x)
+  if (!any(u %in% levels)) stop("input `x` must have values found in `levels`")
+  factor(x, levels = levels)
+}
+
+factor_month = function(x,
+                        levels = month.abb){
+  #' Given a character vector of 
+  #' 
+  #' @param x charcater vector
+  #' @param levels chr, the factor (grouping) levels
+  #' @return factor
+  
+  u = unique(x)
+  if (!any(u %in% levels)) stop("input `x` must have values found in `levels`")
+  factor(x, levels = levels)
+}
+
 
 is_nullna = function(x){
   #' Tests if input is NULL or NA

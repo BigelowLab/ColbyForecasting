@@ -46,7 +46,9 @@ Explore observations
 
 ```
 map_observations(cfg, interval = "month")
-plot_observations(cfg, interval = "year")
+map_observations(cfg, interval = "year")
+histogram_observations(cfg, interval = "year")
+histogram_observations(cfg, interval = "month")
 ```
 
 Prep observations and background
@@ -55,12 +57,14 @@ Prep observations and background
 cfg |>
   select_obs_and_background() |>
   obsbkg_extract_env()
+
+x = read_obsbkg_env()
 ```
   
 Explore obsbkg
 
 ```
-map_obsbkg(cfg, interval = "year")
+map_obsbkg(cfg)
 histogram_obsbkg_env(cfg)
 ```
 

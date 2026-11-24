@@ -8,7 +8,7 @@ extract_obsbkg_env = function(cfg,
   #' 
   #' @param cfg configuration list
   #' @param x data frame of obsbkg point locations
-  #' @return the input configuration list
+  #' @return the input configuration list invisibly
 
   path = data_path("brickman")
   opath = data_path(scientific_name(cfg$scientificname),
@@ -38,7 +38,7 @@ extract_obsbkg_env = function(cfg,
           sf::write_sf(ofile)  
       }, .keep = TRUE)
   
-  cfg
+  invisible(cfg)
 }
 
 
@@ -60,15 +60,15 @@ select_obs_and_background = function(cfg,
   #' @param extra_name chr, in case you want to save this run with an extra added to the
   #'   output filename
   #' @param ... other arguments for `obsbkg_function`
-  #' @return the input configuration list
+  #' @return the input configuration list invisibly
   fun = get(obsbkg_function)
   
   obsbkg = fun(cfg, extra_name = extra_name, ...)
 
-  gg = map_obsbkg(cfg, x = obsbkg, extra_name = NULL, save_file = TRUE)
+  gg = map_obsbkg(cfg, x = obsbkg, extra_name = extra_name, save_file = TRUE)
   
   
-  cfg  
+  invisible(cfg)
 }
 
 basic_obs_and_background_selection = function(cfg,
@@ -128,6 +128,7 @@ basic_obs_and_background_selection = function(cfg,
 
 read_obsbkg_env = function(cfg, 
                            name = "PRESENT-PRESENT-mon",
+                           transform = !is.null(cfg$covariates$transform_fun),
                            form = c("wide", "long")[1]){
   
   #' Read a data frame (spatial) of observation and background env data for a given
@@ -135,10 +136,27 @@ read_obsbkg_env = function(cfg,
   #' 
   #' @param cfg configuration list
   #' @param name chr, the name of the scenario-year-interval combo
+  #' @param transform logical, if TRUE transform variable (log, etc) as 
+  #'   indicated by config
   #' @param form chr, either "wide" (default) or "long"
   #' @return data frame (spatial)
   
-  x = read_obsbkg(cfg, extra_name = name)
+  file = data_path(scientific_name(cfg$scientificname), 
+                   cfg$version, 
+                   "data",
+                   sprintf("obsbkg_%s.gpkg", name))
+  
+  x = sf::read_sf(file)
+  
+  if (transform){
+   fun = cfg$covariates$transform_fun
+   if (!is.null(fun)){
+     fun = get(fun)
+     x = fun(x, cfg)
+   }
+  }
+  
+  
   if (tolower(form[1]) == "long"){
     geomcol = attributes(x)$sf_column
     x = tidyr::pivot_longer(x,
@@ -149,6 +167,28 @@ read_obsbkg_env = function(cfg,
                       .after = dplyr::last_col())
   }
   x
+}
+
+basic_covariate_transform = function(x, cfg){
+  
+  log_plus = function(x, plus = 0.01) log10(x + plus)
+  
+  #' Transform data according specs found in the default config
+  #' 
+  #' @param x data frame of environmental data
+  #' @param cfg configuration list
+  if (length(cfg$covariates$log_me) > 0){
+    x = x |>
+      dplyr::mutate(dplyr::across(cfg$covariates$log_me,
+                                  ~ log10(.x + 0.01)),
+                    .unpack = TRUE)
+  }
+  if ("month" %in% names(x) && !is.numeric(x$month)){
+    x = x |>
+      dplyr::mutate(month = month_as_number(.data$month))
+  }
+  
+  return(x)
 }
 
 read_obsbkg = function(cfg, extra_name = NULL){
@@ -236,15 +276,13 @@ histogram_obsbkg_env = function(cfg,
     ggplot2::facet_wrap(~var,
                         scales = "free")
     
- 
-
   
   if (save_file){
     path =  data_path(scientific_name(cfg$scientificname), cfg$version, "images") |>
       make_path()
     ofile = file.path(path, ifelse(is_nullna(extra_name[1]), 
-                                   "obsbkg_env_histogram.png",
-                                   sprintf("obsbkg_env_histogram_%s.png", extra_name[1])))
+                                   "histogram_obsbkg_env.png",
+                                   sprintf("histogram_obsbkg_env_%s.png", extra_name[1])))
     ggplot2::ggsave(ofile, plot = gg, width = 8, height = 6)
   }
   gg

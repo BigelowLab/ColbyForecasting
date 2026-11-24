@@ -33,8 +33,8 @@ read_model_input = function(scientificname = "Mola mola",
   
   x = sf::read_sf(filename)
   if (tolower(form[1]) != "sf") x = sf::st_drop_geometry(x) |> dplyr::as_tibble()
-  if ("month" %in% names(x)) x = dplyr::mutate(x, month = factor(month, levels = month.abb))
-  if ("class" %in% names(x)) x = dplyr::mutate(x, class = factor(class, levels = c("presence", "background")))
+  if ("month" %in% names(x)) x = dplyr::mutate(x, month = factor_month(.data$month))
+  if ("class" %in% names(x)) x = dplyr::mutate(x, class = factor_class(.data$class))
   if (!is.null(log_me)){
     x = x |>
       dplyr::mutate(dplyr::across(dplyr::any_of(log_me), ~ log(.x, base = 10)))

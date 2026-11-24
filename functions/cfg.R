@@ -1,26 +1,4 @@
 
-fetch_observations = function(cfg, verbose = TRUE){
-  #' Fetch observation data - stores in species/data
-  #' 
-  #' @param cfg configuration list
-  #' @param verbose logical, if TRUE then output helpful messages
-  #' @return configuration list
-  
-  x = fetch_obis(scientificname = cfg$scientificname,
-                 bb = cfg$bbox |> bbox_to_polygon(),
-                 fields = standard_obis_fields(),
-                 tidy = TRUE,
-                 output_path = data_path("obis") |> make_path(),
-                 crs = 4326)
-  
-  if (verbose){
-    cat(sprintf("Downloaded %i records for %s in '/data/obis/%s.gpkg'",
-                nrows(x), cfg$species, scientific_name(cfg$scientificname)), "\n")
-  }
-  
-  cfg
-}
-
 cfg_template = function(name = "mola",
                         scientificname = "Mola mola",
                         version = "v1.00",
@@ -34,10 +12,36 @@ cfg_template = function(name = "mola",
   #' @param version chr, version identifier
   #' @return configuration list
   
-  list(name = name[1],
-       scientificname = scientificname[1],
-       version = version[1],
-       bbox = bbox,
-       point_selection_fun = "basic_obs_and_background_selection")
+  cfg = list(species = "mola", 
+             scientificname = "Mola mola", 
+             version = "v1.00", 
+             bbox = c(-74.9, -65, 38.8, 46), 
+             obs_filter_fun = "mola_filter", 
+             point_selection_fun = "basic_obs_and_background_selection", 
+             covariates = list(names = c("depth", "month", "SST", "MLD", 
+                                         "SSS", "Tbtm", "Sbtm", "U", "V"), 
+                               transform_fun = "basic_covariate_transform",
+                               log_me = c("depth", "Xbtm")),
+             premodel = list(seed = NULL, 
+                             split_frac = 0.2, 
+                             nfolds = 5L,
+                             offset: 0.0001,
+                             strategy = "spatial_block_cv"), 
+             model = list(glm = list(engine = "glm", mode = "classification", importance = "purity"), 
+                          rf = list(engine = "ranger", mode = "classification"), 
+                          btree = list(engine = "xgboost", mode = "classfication"), 
+                          maxent = list(engine = "maxnet", mode = "classification")), 
+             metrics = c("roc_auc", "tss_max"),
+             tune_grid = list(resamples = "cv_tr_data", 
+                              grid = 3L, 
+                              verbose = TRUE))
+  
+  # copy over the user's stuff
+  cfg$name = name[1]
+  cfg$scientificname = scientificname[1]
+  cfg$version = version[1]
+  cfg$bbox = bbox
+  
+  cfg
 }
 

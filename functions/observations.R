@@ -204,3 +204,26 @@ browse_observation = function(id = "00040fa1-7acd-4731-bf1e-6dc16e30c7d4",
   if (inherits(id, "data.frame")) id = dplyr::pull(id, id)
   httr::BROWSE(file.path(base_url, id[1]))
 }
+
+
+fetch_observations = function(cfg, verbose = TRUE){
+  #' Fetch observation data - stores in species/data
+  #' 
+  #' @param cfg configuration list
+  #' @param verbose logical, if TRUE then output helpful messages
+  #' @return configuration list
+  
+  x = fetch_obis(scientificname = cfg$scientificname,
+                 bb = cfg$bbox |> bbox_to_polygon(),
+                 fields = standard_obis_fields(),
+                 tidy = TRUE,
+                 output_path = data_path("obis") |> make_path(),
+                 crs = 4326)
+  
+  if (verbose){
+    cat(sprintf("Downloaded %i records for %s in '/data/obis/%s.gpkg'",
+                nrows(x), cfg$species, scientific_name(cfg$scientificname)), "\n")
+  }
+  
+  cfg
+}
