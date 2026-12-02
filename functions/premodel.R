@@ -18,7 +18,7 @@ split_model_data = function(cfg,
   
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") |>
     make_path()
-  ofile = file.path(path, sprintf("map_initial_split.Rds"))
+  ofile = file.path(path, sprintf("obsbkg_initial_split.Rds"))
   saveRDS(sbi, ofile)
   
   gg = autoplot(sbi) +
@@ -29,6 +29,7 @@ split_model_data = function(cfg,
   ggplot2::ggsave(ofile, plot = gg, width = 8, height = 8)
   
   
+  # training data only
   tr_data = training(sbi)
   gcs = grid_cellsize(tr_data)
   go = grid_offset(tr_data) + cfg$premodel$offset
@@ -38,7 +39,7 @@ split_model_data = function(cfg,
                               offset = go)
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") |>
     make_path()
-  ofile = file.path(path, "map_cv_training_data.Rds")
+  ofile = file.path(path, "obsbkg_cv_training_data.Rds")
   saveRDS(cv_tr_data, ofile)
   
   gg = autoplot(cv_tr_data) +
@@ -53,15 +54,14 @@ split_model_data = function(cfg,
 }
 
 
-read_inital_split = function(cfg){
+read_initial_split = function(cfg){
   #' Read the initial split data
   #' 
   #' @param cfg configuration list
   #' @return spatial_initial_split class object
-  path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") |>
-    make_path()
-  ofile = file.path(path, sprintf("map_initial_split.Rds"))
-  readRDS(ofile)
+  path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") 
+  ifile = file.path(path, sprintf("obsbkg_initial_split.Rds"))
+  readRDS(ifile)
 }
 
 read_cv_training_data = function(cfg){
@@ -69,8 +69,7 @@ read_cv_training_data = function(cfg){
   #' 
   #' @param cfg configuration list
   #' @return spatial_initial_split class object
-  path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") |>
-    make_path()
-  ofile = file.path(path, "map_cv_training_data.Rds")
-  readRDS(ofile)
+  path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") 
+  ifile = file.path(path, "obsbkg_cv_training_data.Rds")
+  readRDS(ifile)
 }

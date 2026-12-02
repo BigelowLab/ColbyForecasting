@@ -59,12 +59,26 @@ data_path = function(...,  root = ROOT_DATA_PATH){
   
   #' Get the data path
   #' 
-  #' @param what chr path and file segments to append to the root path using the
+  #' @param ... chr path and file segments to append to the root path using the
   #'   system file separator
   #' @param root chr, the root personal data directory
   #' @return some directory in the personal data path
   
   file.path(root, ...)
+}
+
+version_path = function(cfg, ...){
+  
+  #' Get the path to a species/version
+  #' 
+  #' @param cfg configuration list, must come first
+  #' @param ... other path segments and `root` passed on to [data_path()]
+  #' @return path to some directory or file in the version data path
+  
+  data_path(sprintf("%s/%s", 
+                    scientific_name(cfg$scientificname),
+                    cfg$version),
+            ...)
 }
 
 

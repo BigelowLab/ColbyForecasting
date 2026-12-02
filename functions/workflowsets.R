@@ -186,23 +186,25 @@ model_fit_confmat = function(x = read_model_fit(),
 
 
 model_fit_pdp = function(x,
-                         wid = dplyr::pull(x, dplyr::all_of("wflow_id"))[1],
+                         cfg,
                          ...){
   
   #' Create a partial dependence plot for a model fit
   #' 
   #' @param x table of model fits
-  #' @param wid str the id of the workflow to plot (wflow_id)
+  #' @param cfg configuration list
   #' @param ... other arguments for the [partial_dependence_plot] function
   #' @return ggplot object
   
-  thisx = x |>
-    dplyr::filter(wflow_id == wid)
-  thisdata =  thisx$splits[[1]] |>
+  wid = dplyr::pull(x, dplyr::all_of("wflow_id"))[1]
+  
+  thisdata =  x$splits[[1]] |>
     rsample::training() |>
-    dplyr::select(-class) |>
-    sf::st_drop_geometry()
-  if (model_fit_spec(thisx) == "boost_tree"){
+    sf::st_drop_geometry() |>
+    dplyr::select(dplyr::all_of(cfg$covariates$names))
+    #dplyr::select(-class) #|>
+    #sf::st_drop_geometry()
+  if (model_fit_spec(x) == "boost_tree"){
     thisdata = as.matrix(thisdata)
   }
   pd = partial_dependence(

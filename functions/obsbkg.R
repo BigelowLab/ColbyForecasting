@@ -98,6 +98,7 @@ basic_obs_and_background_selection = function(cfg,
                        }, simplify = FALSE) |>
     dplyr::bind_rows() 
   
+  # make a plot
   map_observations(cfg, x = thinned_obs, interval = "month", extra_name = "thinned_obs")
   
   n_thinned_per_month = dplyr::count(sf::st_drop_geometry(thinned_obs), month) |> 
@@ -106,7 +107,6 @@ basic_obs_and_background_selection = function(cfg,
   
   bias_map = rasterize_point_density(obs, mask)
  
-  
   obsbkg = sapply(month.abb,
                   function(mon){ 
                     sample_background(thinned_obs |> filter(month == mon), # <- just this month
@@ -146,7 +146,9 @@ read_obsbkg_env = function(cfg,
                    "data",
                    sprintf("obsbkg_%s.gpkg", name))
   
-  x = sf::read_sf(file)
+  x = sf::read_sf(file) |>
+    dplyr::mutate(class = factor_class(.data$class),
+                  month = factor_month(.data$month))
   
   if (transform){
    fun = cfg$covariates$transform_fun
@@ -180,8 +182,8 @@ basic_covariate_transform = function(x, cfg){
   if (length(cfg$covariates$log_me) > 0){
     x = x |>
       dplyr::mutate(dplyr::across(cfg$covariates$log_me,
-                                  ~ log10(.x + 0.01)),
-                    .unpack = TRUE)
+                                  ~ log10(.x + 0.01),
+                                  .unpack = TRUE))
   }
   if ("month" %in% names(x) && !is.numeric(x$month)){
     x = x |>

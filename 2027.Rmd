@@ -19,7 +19,7 @@ cfg = cfg_template()
 Edit the config.
 
 ```
-cfg1 = write_configuration(cfg)
+cfg1 = write_configuration(cfg) # -> data/<species>/<version>/config.yaml
 
 cfg2 = read_configuration(scientificname = "Mola mola",
                          version = "v1.00")
@@ -30,7 +30,7 @@ identical(cfg1, cfg2)
 Explore OBIS taxa
 
 ```
-cfg = fetch_taxon(cfg)
+cfg = fetch_taxon(cfg)       # -> data/obis/<species>-taxon.yaml
 taxon_info = read_taxon(cfg)
 browse_taxon(cfg)
 ```
@@ -39,35 +39,79 @@ Fetch observations, select obsbkg, extract env data
 
 ```
 cfg = cfg |> 
-  fetch_observations()
+  fetch_observations() # -> data/obis/<species>.gpkg
 ```
 
 Explore observations
 
 ```
-map_observations(cfg, interval = "month")
-map_observations(cfg, interval = "year")
-histogram_observations(cfg, interval = "year")
-histogram_observations(cfg, interval = "month")
+map_observations(cfg, interval = "month")       # -> map_month.png
+map_observations(cfg, interval = "year")        # -> map_year.png
+histogram_observations(cfg, interval = "year")  # -> histogram_year.png
+histogram_observations(cfg, interval = "month") # -> histogram_month.png
+
+# look in data/<species>/<version>/<images>/<filename.png>
+
 ```
 
 Prep observations and background
 
 ```
 cfg |>
-  select_obs_and_background() |>
-  obsbkg_extract_env()
+  select_obs_and_background() |>  # -> data/<species>/<version>/data/obsbkg.gpkg
+  obsbkg_extract_env()            # -> data/<species>/<version>/data/obsbkg_env.gpkg
+  
+# also 
 
-x = read_obsbkg_env()
+x = read_obsbkg_env(cfg)       # <- data/<species>/<version>/data/obsbkg_env.gpkg
 ```
   
 Explore obsbkg
 
 ```
-map_obsbkg(cfg)
-histogram_obsbkg_env(cfg)
+map_obsbkg(cfg)             # -> data/<species>/<version>/<images>/map_obsbkg_month.png
+histogram_obsbkg_env(cfg)   # -> data/<species>/<version>/<images>/histogram_obsbkg_env.png
 ```
 
+Extract covariate envoronmental data
+
+```
+extract_obsbkg_env(cfg)  # -> data/<species>/<version>/data/obsbkg_PRESENT-PRESENT-mon.gpkg 
+                         # ->                           .../obsbkg_RCP45-2055-mon.gpkg
+                         # ->                           .../obsbkg_RCP45-2075-mon.gpkg
+                         # ->                           .../obsbkg_RCP85-2055-mon.gpkg
+                         # ->                           .../obsbkg_RCP85-2075-mon.gpkg 
+                         # -> data/<species>/<version>/<images>/histogram_obsbkg_env.png
+x = read_obsbkg_env(cfg, name = "PRESENT-PRESENT-mon")
+
+```
+
+Pre-modeling subgrouping
+```
+split_model_data(cfg)   # -> data/<species>/<version>/data/obsbkg_initial_split.Rds
+                        # -> data/<species>/<version>/<images>/map_initial_split.png
+                        # -> data/<species>/<version>/data/obsbkg_cv_training_data.Rds
+                        # -> data/<species>/<version>/<images>/map_cv_training_data.png
+
+x = read_initial_split(cfg)    # <- data/<species>/<version>/data/obsbkg_initial_split.Rds
+x = read_cv_training_data(cfg) # <- data/<species>/<version>/data/obsbkg_cv_training_data.Rds
+```
+
+Build a workflow
+
+```
+build_workflow(cfg) 
+  # -> data/<species>/<version>/data/data/workflow.Rds
+  # -> data/<species>/<version>/data/model_fit_metrics.csv
+  # -> data/<species>/<version>/<images>/plot_confusion_matrix.png
+  # -> data/<species>/<version>/<images>/plot_roc_auc.png
+  # -> data/<species>/<version>/<images>/plot_var_imp.png
+  # -> data/<species>/<version>/<images>/plot_wflow_metrics.png
+  # -> data/<species>/<version>/<images>/plot_var_imp_<species>_<version>_<model>.png
+  
+x = read_workflow(cfg)          # <- data/<species>/<version>/data/data/workflow.Rds
+x = read_model_fit_metrics(cfg) # <- data/<species>/<version>/data/model_fit_metrics.csv
+```
 
 
 
