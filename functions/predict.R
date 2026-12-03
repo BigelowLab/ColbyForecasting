@@ -1,3 +1,57 @@
+build_prediction = function(cfg,
+                            what = "RCP85-2075-mon",
+                            db = env_database()){
+  #' Build a prediction raster set
+  #' 
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @param db data frame of the environmental data database
+  #' @return the input configuration list
+  
+  # read in the fits
+  wflow = read_workflow(cfg)
+  s = strsplit(what, "-", fixed = TRUE)[[1]]
+  db = db |>
+    dplyr::filter(.data$scenario == toupper(s[1]),
+                  .data$year == toupper(s[2]),
+                  .data$interval == tolower(s[3]),
+                  .data$var %in% cfg$covariates$names)
+  ix = c("month", "depth") %in% cfg$covariates$names 
+  if (any(ix)){
+    add = c("month", "depth")[ix]
+  } else {
+    add = NULL
+  }
+  
+  env = read_env(db, add = add, log_me = cfg$covariates$log_me)
+  
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  
+  pp = predict_stars(wflow, env)
+  names(pp) <- strsplit(names(pp), "_", fixed = TRUE) |>
+    sapply("[[", 2)
+  pp = write_prediction(pp, cfg, what = what)
+  
+
+  
+  for (nm in names(pp)){
+    gg = plot_prediction(pp[nm],
+                         title = sprintf("%s %s %s",
+                                         cfg$scientificname,
+                                         cfg$version,
+                                         nm)) 
+    filename = version_path(cfg, "images",
+                            sprintf("prediction_%s_%s.png", 
+                                    what, nm)) 
+    ggsave(filename, plot = gg,
+           width = 8, height = 8)
+  }
+  
+ invisible(cfg)
+}
+
+
 
 predict_table = function(wflow, newdata, type = "prob", threshold = 0.5, ...){
   
@@ -168,58 +222,32 @@ plot_prediction = function(x,
   gg
 }
 
-write_prediction = function(x, 
-                            scientificname = "Mola mola",
-                            version = "v1",
-                            year = "CURRENT",
-                            scenario = "CURRENT",
-                            path = data_path("predictions")){
+write_prediction = function(x, cfg, what = "unknown"){
   
   #' Save a prediction to file
   #' 
   #' @param x stars object with one or more time layers
-  #' @param scientificname chr, the name of the species
-  #' @param version chr, the version identifier
-  #' @param year chr, one of CURRENT, 2055 or 2075
-  #' @param scenario chr, one of CURRENT, RCP45 or RCP85
-  #' @param path chr the data path
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
   #' @return the input object x invisibly (also suitable for piping)
   
   stopifnot(inherits(x, "stars"))
-  path = make_path(path)
-  
-  filename = sprintf("%s-%s-%s-%s.rds",
-                     gsub(" ", "_", scientificname, fixed = TRUE),
-                     version[1],
-                     year[1],
-                     scenario[1])
-  saveRDS(x, file.path(path, filename))
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  saveRDS(x, filename)
   invisible(x)
 }
 
 
-read_prediction = function(x,
-                           scientificname = "Mola mola",
-                           version = "v1",
-                           year = "CURRENT",
-                           scenario = "CURRENT",
-                           path = data_path("predictions")){
-  #' Read a prediction from file
+read_prediction = function(cfg, what = "RCP85-2075-mon"){
+  #' Read a prediction to file
   #' 
-  #' @param x stars object with one or more time layers
-  #' @param scientificname chr, the name of the species
-  #' @param version chr, the version identifier
-  #' @param year chr, one of CURRENT, 2055 or 2075
-  #' @param scenario chr, one of CURRENT, RCP45 or RCP85
-  #' @param path chr the data path
-  #' @return the input object x (suitable for piping)
-  
-  filename = file.path(path,
-                       sprintf("%s-%s-%s-%s.rds",
-                               gsub(" ", "_", scientificname, fixed = TRUE),
-                               version[1],
-                               year[1],
-                               scenario[1]))
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return stars object of predictions
+  #' 
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
   if (!file.exists(filename)) stop("file not found: ", filename)
   readRDS(filename)
 }

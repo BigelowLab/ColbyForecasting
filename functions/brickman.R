@@ -103,8 +103,8 @@ read_env = function(db = env_database() |>
   #' @param db table of database of one group type
   #' @param add str, zero or more static variable to add like "depth" and "month"
   #'  (as long as the database includes interval 'mon'). If the value is not
-  #'  "depth" and/or "month", like "none", then nothing is added.
-  #' @param log_me str, zero or more variable to log scale
+  #'  "depth" and/or "month", like "none" or NULL, then nothing is added.
+  #' @param log_me str, zero or more variable to log scale, "none" or NULL to skip
   #' @param path str, the brickman data path
   #' @return stars array
   
@@ -144,32 +144,35 @@ read_env = function(db = env_database() |>
   
   # add a month covariate if the user requests it AND it isn't already there 
   # AND the database includes mon
-  if (("month" %in% tolower(add)) && 
-      ("mon" %in% db$interval) && 
-      !("month" %in% names(x))){
-    x = c(stars_as_months(x), x, along = NA_integer_)
-  } # add month?
+  if (!is.null(add)){
+    if (("month" %in% tolower(add)) && 
+        ("mon" %in% db$interval) && 
+        !("month" %in% names(x))){
+      x = c(stars_as_months(x), x, along = NA_integer_)
+    } # add month?
+    
+    if (("depth" %in% tolower(add)) && !("depth" %in% names(x))){
+      db = env_database()
+      depth = read_env(db |> filter(scenario == "STATIC", var == "depth"))
+      if (length(dim(x) == 3)) {
+        dd = sapply(month.abb, function(mon) {depth}, simplify = FALSE)
+        depth = do.call(c, append(dd, list(along = list(month = month.abb))))
+      }
+      x = c(depth, x, along = NA_integer_)
+    } # add depth?
+  } # add is not NULL
   
-  if (("depth" %in% tolower(add)) && !("depth" %in% names(x))){
-    db = env_database()
-    depth = read_env(db |> filter(scenario == "STATIC", var == "depth"))
-    if (length(dim(x) == 3)) {
-      dd = sapply(month.abb, function(mon) {depth}, simplify = FALSE)
-      depth = do.call(c, append(dd, list(along = list(month = month.abb))))
+  
+  if (!is.null(log_me)){
+    if ("Xbtm" %in% log_me && "Xbtm" %in% names(x)){
+      x = x |>
+        dplyr::mutate(Xbtm = log(Xbtm, base = 10))
     }
-    x = c(depth, x, along = NA_integer_)
-  } # add depth?
-  
-  if ("Xbtm" %in% log_me && "Xbtm" %in% names(x)){
-    x = x |>
-      dplyr::mutate(Xbtm = log(Xbtm, base = 10))
-  }
-  
-  if ("depth" %in% log_me && "depth" %in% names(x)){
-    x = x |>
-      dplyr::mutate(depth = log(depth, base = 10))
-  }
-  
+    if ("depth" %in% log_me && "depth" %in% names(x)){
+      x = x |>
+        dplyr::mutate(depth = log(depth, base = 10))
+    }
+  } # log_me is not NULL
   
   return(x)
 }
@@ -334,15 +337,6 @@ extract_env_by_month = function(x = read_env(),
   z
 }
 
-read_mask = function(){
-  #' Read the mask raster for the predictor data
-  #' @return a stars object
-
-  db = env_database() |>
-  dplyr::filter(var == "mask")
-  read_env(db) |>
-    rlang::set_names("mask")
-}
 
 read_mask = function(){
   

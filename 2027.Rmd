@@ -27,28 +27,42 @@ cfg2 = read_configuration(scientificname = "Mola mola",
 identical(cfg1, cfg2)
 ```
 
+Start fresh
+
+```{r}
+cfg = read_configuration(scientificname = "Mola mola",
+                         version = "v1.00")
+str(cfg)
+```
+
 Explore OBIS taxa
 
-```
+```{r taxon}
 cfg = fetch_taxon(cfg)       # -> data/obis/<species>-taxon.yaml
 taxon_info = read_taxon(cfg)
+str(taxon_info)
+```
+
+```{r}
 browse_taxon(cfg)
 ```
 
 Fetch observations, select obsbkg, extract env data
 
-```
+```{r fetch}
 cfg = cfg |> 
   fetch_observations() # -> data/obis/<species>.gpkg
 ```
 
+
+
 Explore observations
 
-```
-map_observations(cfg, interval = "month")       # -> map_month.png
-map_observations(cfg, interval = "year")        # -> map_year.png
-histogram_observations(cfg, interval = "year")  # -> histogram_year.png
-histogram_observations(cfg, interval = "month") # -> histogram_month.png
+```{r explore}
+map_observations(cfg, interval = "month")       # -> data/<species>/<version>/<images>/map_month.png
+map_observations(cfg, interval = "year")        # -> data/<species>/<version>/<images>/map_year.png
+histogram_observations(cfg, interval = "year")  # -> data/<species>/<version>/<images>/histogram_year.png
+histogram_observations(cfg, interval = "month") # -> data/<species>/<version>/<images>/histogram_month.png
 
 # look in data/<species>/<version>/<images>/<filename.png>
 
@@ -113,6 +127,19 @@ x = read_workflow(cfg)          # <- data/<species>/<version>/data/data/workflow
 x = read_model_fit_metrics(cfg) # <- data/<species>/<version>/data/model_fit_metrics.csv
 ```
 
+Build predictions
+
+```
+build_prediction(cfg, what = "RCP85-2027-mon")
+  # -> data/<species>/<version>/data/data/prediction_<what>.Rds
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+
+pred = read_prediction(cfg, what = "RCP85-2027-mon") 
+   # <- data/<species>/<version>/data/data/prediction_<what>.Rds
+```
 
 
 

@@ -112,7 +112,7 @@ create_workflowset = function(cfg){
   #' @param cfg configuration list
   #' @return a workflowsets:workflow_set object
   
-  x = read_inital_split(cfg)
+  x = read_initial_split(cfg)
   train_x = rsample::training(x) |>
     #sf::st_drop_geometry() |>
     dplyr::select(dplyr::any_of(c("class", 
@@ -182,13 +182,17 @@ read_workflow = function(cfg){
   #' @param cfg configuration list
   #' @return workflow
   
+  unbundle_workflows = function(x){
+    lapply(x, bundle::unbundle)
+  }
+  
   filename = data_path(scientific_name(cfg$scientificname), 
                        cfg$version, 
                        "data",
                        "workflow.Rds")
   if (!file.exists(filename)) stop("file not found:", filename)
-  readr::read_rds(filename) |>
-    bundle::unbundle()
+  readRDS(filename) |>
+    dplyr::mutate(.workflows = unbundle_workflows(.data$.workflow))
 }
 
 
@@ -200,13 +204,17 @@ write_workflow = function(x, cfg){
   #' @param cfg configuration list
   #' @return workflow itself is returned (invisibly)
 
+  bundle_workflows = function(x){
+    lapply(x, bundle::bundle)
+  }
+  
   filename = data_path(scientific_name(cfg$scientificname), 
                        cfg$version, 
                        "data",
                        "workflow.Rds")
   x |>
-    bundle::bundle() |>
-    readr::write_rds(filename) 
+    dplyr::mutate(.workflows = bundle_workflows(.data$.workflow)) |>
+    saveRDS(filename) 
   invisible(x)
 }
 
@@ -222,3 +230,4 @@ get_model_type = function(x){
     class() |>
     getElement(1)
 }
+

@@ -208,8 +208,8 @@ model_fit_pdp = function(x,
     thisdata = as.matrix(thisdata)
   }
   pd = partial_dependence(
-         object = workflows::extract_fit_engine(thisx$.workflow[[1]]), 
-         v = model_fit_varnames(thisx), 
+         object = workflows::extract_fit_engine(x$.workflow[[1]]), 
+         v = model_fit_varnames(x), 
          data = thisdata,
          which_pred = "presence",
          prob = TRUE) 

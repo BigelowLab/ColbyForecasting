@@ -27,9 +27,14 @@ bbox_to_polygon = function(x, crs = 4326){
   #' @param crs the desired CRS
   #' @return sf polygon
   if (inherits(x, "bbox")) {
-    x = x |> sf::st_as_sfc() |> sf::st_as_sf()
+    x = x |> 
+      sf::st_as_sfc() |> 
+      sf::st_as_sf()
   } else if(inherits(x, "numeric")){
-    x = x |> sf::st_bbox(crs = crs) |> sf::st_as_sfc() |> sf::st_as_sf()
+    x = x |> 
+      sf::st_bbox(crs = crs) |> 
+      sf::st_as_sfc() |> 
+      sf::st_as_sf()
   }
   x
 }

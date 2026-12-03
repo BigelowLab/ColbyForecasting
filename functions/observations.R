@@ -214,7 +214,7 @@ fetch_observations = function(cfg, verbose = TRUE){
   #' @return configuration list
   
   x = fetch_obis(scientificname = cfg$scientificname,
-                 bb = cfg$bbox |> bbox_to_polygon(),
+                 bb = cfg$bbox |> unlist() |> bbox_to_polygon(),
                  fields = standard_obis_fields(),
                  tidy = TRUE,
                  output_path = data_path("obis") |> make_path(),
@@ -222,7 +222,7 @@ fetch_observations = function(cfg, verbose = TRUE){
   
   if (verbose){
     cat(sprintf("Downloaded %i records for %s in '/data/obis/%s.gpkg'",
-                nrows(x), cfg$species, scientific_name(cfg$scientificname)), "\n")
+                nrow(x), cfg$species, scientific_name(cfg$scientificname)), "\n")
   }
   
   cfg
