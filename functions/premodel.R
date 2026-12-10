@@ -9,6 +9,7 @@ split_model_data = function(cfg,
   #' @return the input configuration list
   set.seed(seed = cfg$premodel$seed)
   
+  if (cfg$verbose) log_info("initial split into testing/training groups")
   # see https://github.com/EvolEcolGroup/tidysdm/issues/113#issuecomment-7112791973
   sbi <- rlang::inject(
     tidysdm::spatial_initial_split(
@@ -21,6 +22,7 @@ split_model_data = function(cfg,
   ofile = file.path(path, sprintf("obsbkg_initial_split.Rds"))
   saveRDS(sbi, ofile)
   
+  if (cfg$verbose) log_info("mapping initial split")
   gg = autoplot(sbi) +
     ggplot2::labs(title = sprintf("%s %s", cfg$scientificname, cfg$version)) 
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "images") |>
@@ -30,6 +32,7 @@ split_model_data = function(cfg,
   
   
   # training data only
+  if (cfg$verbose) log_info("spatial cross-fold of training data only")
   tr_data = training(sbi)
   gcs = grid_cellsize(tr_data)
   go = grid_offset(tr_data) + cfg$premodel$offset
@@ -41,7 +44,7 @@ split_model_data = function(cfg,
     make_path()
   ofile = file.path(path, "obsbkg_cv_training_data.Rds")
   saveRDS(cv_tr_data, ofile)
-  
+  if (cfg$verbose) log_info("mapping cross-folded training data")
   gg = autoplot(cv_tr_data) +
     ggplot2::labs(title = sprintf("%s %s", cfg$scientificname, cfg$version)) 
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "images") |>

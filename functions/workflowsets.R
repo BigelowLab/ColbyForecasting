@@ -346,7 +346,7 @@ model_fit_varimp = function(x,
   
   do_pred = function(m,d, rtype, mtype){
     if (mtype == "boost_tree"){
-      pred = predict(m, d,  type = rtype)
+      pred = predict(m, as.matrix(d),  type = rtype)
     } else if (mtype == "rand_forest"){
       pred = predict(m, d,  type = rtype)$predictions[,"presence"]
     } else if (mtype == "logistic_reg"){
@@ -434,12 +434,14 @@ model_fit_spec <- function(x){
     dplyr::rowwise() |>
     dplyr::group_map(
       function(row, key){
-        workflows::extract_spec_parsnip(row$.workflow[[1]]) |> 
+        sp = workflows::extract_spec_parsnip(row$.workflow[[1]]) |> 
           attr("class") |>
           getElement(1)
       }) |>
     unlist()
 }
+
+
 
 
 write_model_fit = function(x,

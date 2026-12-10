@@ -316,9 +316,9 @@ extract_env_by_month = function(x = read_env(),
     dplyr::group_by(month) |>
     dplyr::group_map(
       function(rows, key){
-        tempx = dplyr::slice(x, "month", key$month)
+        tempx = dplyr::slice(x, "month", rows$month[1] |> month_as_number())
         r = stars::st_extract(tempx, sf::st_coordinates(rows)) |>
-          dplyr::as_tibble()
+          dplyr::as_tibble(.name_repair = "unique_quiet")
         dplyr::bind_cols(rows, r) |>
           dplyr::relocate(dplyr::all_of(geomcol), 
                           .after = dplyr::last_col())

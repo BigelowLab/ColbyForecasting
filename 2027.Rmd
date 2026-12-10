@@ -130,7 +130,7 @@ x = read_model_fit_metrics(cfg) # <- data/<species>/<version>/data/model_fit_met
 Build predictions
 
 ```
-build_prediction(cfg, what = "RCP85-2027-mon")
+build_prediction(cfg, what = "RCP85-2075-mon")
   # -> data/<species>/<version>/data/data/prediction_<what>.Rds
   # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
   # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
@@ -142,4 +142,16 @@ pred = read_prediction(cfg, what = "RCP85-2027-mon")
 ```
 
 
+The entire thing in a single statement
 
+```
+source("setup.R")
+cfg = read_configuration(version = "v1.01")
+
+cfg |>
+  select_obs_and_background() |>  
+  extract_obsbkg_env() |>
+  split_model_data() |>
+  build_workflow() |>
+  build_prediction()
+```

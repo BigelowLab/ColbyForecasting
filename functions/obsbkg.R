@@ -22,6 +22,7 @@ extract_obsbkg_env = function(cfg,
     dplyr::filter(scenario == "STATIC") |>
     read_env(path)
   geomcol = attributes(x)$sf_column
+  if (cfg$verbose) log_info("extracting environmental covariates")
   r = r |>
     dplyr::group_by(scenario, year, interval) |>
     dplyr::group_map(
@@ -63,8 +64,9 @@ select_obs_and_background = function(cfg,
   #' @return the input configuration list invisibly
   fun = get(obsbkg_function)
   
+  if (cfg$verbose) log_info("selecting with %s()", obsbkg_function)
   obsbkg = fun(cfg, extra_name = extra_name, ...)
-
+  if (cfg$verbose) log_info("mapping observations and background")
   gg = map_obsbkg(cfg, x = obsbkg, extra_name = extra_name, save_file = TRUE)
   
   
@@ -148,7 +150,7 @@ read_obsbkg_env = function(cfg,
   
   x = sf::read_sf(file) |>
     dplyr::mutate(class = factor_class(.data$class),
-                  month = factor_month(.data$month))
+                  month = month_as_number(.data$month))
   
   if (transform){
    fun = cfg$covariates$transform_fun
@@ -185,10 +187,10 @@ basic_covariate_transform = function(x, cfg){
                                   ~ log10(.x + 0.01),
                                   .unpack = TRUE))
   }
-  if ("month" %in% names(x) && !is.numeric(x$month)){
-    x = x |>
-      dplyr::mutate(month = month_as_number(.data$month))
-  }
+  #if ("month" %in% names(x) && !is.numeric(x$month)){
+  #  x = x |>
+  #    dplyr::mutate(month = month_as_number(.data$month))
+  #}
   
   return(x)
 }
@@ -207,7 +209,10 @@ read_obsbkg = function(cfg, extra_name = NULL){
                    ifelse(is_nullna(extra_name),
                           "obsbkg.gpkg",
                           sprintf("obsbkg_%s.gpkg", extra_name[1])))
-  sf::read_sf(file)
+  x = sf::read_sf(file)
+  if("class" %in% names(x)) x = dplyr::mutate(x, class = factor_class(.data$class))
+  if("month" %in% names(x)) x = dplyr::mutate(x, month = month_as_number(.data$month))
+  x
 }
 
 map_obsbkg = function(cfg,
@@ -226,7 +231,7 @@ map_obsbkg = function(cfg,
   #' 
   coast = read_coastline()
   gg = ggplot2::ggplot() +
-    ggplot2::geom_sf(data = obsbkg, 
+    ggplot2::geom_sf(data = x, 
             mapping = ggplot2::aes(col = class),
             alpha =  0.4, shape = "circle small", size = 1) +
     ggokabeito::scale_fill_okabe_ito() +  # <-- colorblind friendly for N Record

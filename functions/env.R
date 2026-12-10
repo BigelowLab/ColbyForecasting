@@ -23,4 +23,5 @@ obsbkg_extract_env = function(cfg,
           dplyr::relocate(dplyr::all_of(geomcol), 
                           .after = dplyr::last_col())
       }, .keep = TRUE)
+  invisible(cfg)
 }

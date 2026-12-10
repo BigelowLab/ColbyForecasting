@@ -7,8 +7,8 @@ packages = list(
   CRAN = c("bundle", "butcher", "dplyr", "effectplots", "ggokabeito", 
            "ggplot2", "httr", "httr2", "imager", "patchwork", "pdp", "ranger", 
            "readr", "remotes", "rlang", "rnaturalearth", "robis", "sf", 
-           "spatialsample", "stars", "tidymodels", "tidyr", "tidysdm", "usethis", 
-           "workflowsets", "yaml"),
+           "spatialsample", "stars", "tidyr", "tidysdm", "usethis", 
+           "workflowsets", "yaml", "fpp3", "tidymodels", "bonsai"),
   GITHUB = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
     maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),
@@ -40,7 +40,9 @@ suppressPackageStartupMessages({
 })
 
 # this is a hack because one of these packages is overriding the dplyr::slice method
+# and the yardstick::accuracy function
 slice <- dplyr::slice
+accuracy <- yardstick::accuracy
 
 # Set root data path to the data hopefully as a sibling to the project directory
 # The data directory has top level subdirectories ("buoys", "coast", "brickman")

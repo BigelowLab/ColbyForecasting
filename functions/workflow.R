@@ -31,6 +31,11 @@ build_workflow = function(cfg){
                                         filename = NULL) |>
     write_workflow(cfg)
   
+  
+  if (cfg$verbose) log_info("saving best-fit hyperparmeters")
+  hyp = extract_hyperparameters(model_fits) |>
+    write_hyperparameters(cfg)
+  
   if (cfg$verbose) log_info("saving table of best metrics")
   metrics = model_fit_metrics(model_fits) |>
     readr::write_csv(version_path(cfg,
@@ -68,7 +73,7 @@ build_workflow = function(cfg){
                                title = sprintf("%s %s %s",
                                                cfg$scientificname,
                                                cfg$version,
-                                               Names[row$wflow_id])))
+                                               row$wflow_id)))
         # https://stackoverflow.com/questions/79907111/error-with-xgboost-predicting-on-new-data-when-there-is-no-target-column
         if (!inherits(gg, "try-error")){
           ofile = version_path(cfg, 
@@ -76,7 +81,7 @@ build_workflow = function(cfg){
                                sprintf("plot_var_imp_%s_%s_%s.png",
                                        scientific_name(cfg$scientificname),
                                        cfg$version,
-                                       substring(row$wflow_id, 9)))
+                                       row$wflow_id))
           ggplot2::ggsave(ofile, plot = gg, width = 8, height = 8)
         }
       } )
@@ -118,48 +123,118 @@ create_workflowset = function(cfg){
     dplyr::select(dplyr::any_of(c("class", 
                                   cfg$covariates$names)))
   rec = recipes::recipe(dplyr::slice(train_x, 1), 
-                        formula = class ~ .)
+                        formula = class ~ .) 
   
-  models = list()
-  if ("glm" %in% names(cfg$model)){
-    fun = getFromNamespace("logistic_reg", "parsnip") 
-    models[["glm"]] = fun(
-        mode = cfg$model$glm$mode) |>
-      parsnip::set_engine(cfg$model$glm$engine)
+  get_fun = function(what){
+    switch(what,
+           "glm" = getFromNamespace("logistic_reg", "parsnip") ,
+           "rf" = getFromNamespace("rand_forest", "parsnip") ,
+           "btree" = getFromNamespace("boost_tree", "parsnip") ,
+           "xgboost" = getFromNamespace("boost_tree", "parsnip"),
+           "lightgbm" = getFromNamespace("boost_tree", "parsnip"),
+           "maxnet" = getFromNamespace("maxent", "tidysdm"),
+           "maxent" = getFromNamespace("maxent", "tidysdm"))
   }
-  if ("rf" %in% names(cfg$model)){
-    fun = getFromNamespace("rand_forest", "parsnip") 
-    models[["rf"]] = fun(
-        mtry = parsnip::tune(),
-        trees = parsnip::tune(),
-        mode = cfg$model$glm$mode) |>
-      parsnip::set_engine(cfg$model$rf$engine,
-                 importance = "impurity")
-  }
-  if ("btree" %in% names(cfg$model)){
-    fun = fun = getFromNamespace("boost_tree", "parsnip") 
-    models[["btree"]] = fun(
-        mtry = parsnip::tune(), 
-        trees = parsnip::tune(), 
-        tree_depth = parsnip::tune(), 
-        learn_rate = parsnip::tune(), 
-        loss_reduction = parsnip::tune(), 
-        stop_iter = parsnip::tune(),
-        mode = cfg$model$btree$mode) |>
-      parsnip::set_engine(cfg$model$btree$engine)
-  }
-  if ("maxent" %in% names(cfg$model)){
-    fun = getFromNamespace("maxent", "tidysdm")
-    models[["maxent"]] = fun(
-        feature_classes = parsnip::tune(),
-        regularization_multiplier = tune(),
-        mode = cfg$model$maxent$mode) |>
-      set_engine(cfg$model$maxent$engine)
-  }
+
   
+ 
+  nonargs = c("engine", "fun", "mode")
+  
+  models = sapply(names(cfg$model),
+    function(nm){
+      m = cfg$model[[nm]]
+      args = m[!(names(m) %in% nonargs)]
+      fun = get_fun(nm)
+      model= fun(mode = m$mode) |>
+        parsnip::set_engine(m$engine)
+      if (length(args) > 0) {
+        model = do.call(parsnip::set_args,  c(list(object = model), args))
+      }
+      model
+    }, simplify = FALSE)
+  
+  
+  # if ("glm" %in% names(cfg$model)){
+  #   nm = "glm"
+  #   ix = !names(cfg$model[[nm]]) %in% nonargs
+  #   fun = getFromNamespace("logistic_reg", "parsnip") 
+  #   models[[nm]] = fun(mode = cfg$model[[nm]]$mode) |>
+  #     parsnip::set_engine(cfg$model[[nm]]$engine)
+  #   if (any(ix)) {
+  #     models[[nm]] = do.call(parsnip::set_args, 
+  #                            c(list(object = models[[nm]]), 
+  #                              cfg$model[[nm]][ix]))
+  #   }
+  # }
+  # if ("rf" %in% names(cfg$model)){
+  #   nm = "rf"
+  #   fun = getFromNamespace("rand_forest", "parsnip") 
+  #   ix = !names(cfg$model[[nm]]) %in% nonargs
+  #   models[[nm]] = fun(mode = cfg$model[[nm]]$mode) |>
+  #     parsnip::set_engine(cfg$model[[nm]]$engine)
+  #   if (any(ix)) {
+  #     models[[nm]] = do.call(parsnip::set_args, 
+  #                            c(list(object = models[[nm]]), 
+  #                              cfg$model[[nm]][ix]))
+  #   }
+  # }
+  # if ("btree" %in% names(cfg$model)){
+  #   nm = "btree"
+  #   fun = getFromNamespace("boost_tree", "parsnip") 
+  #   ix = !names(cfg$model[[nm]]) %in% nonargs
+  #   models[[nm]] = fun(mode = cfg$model[[nm]]$mode) |>
+  #     parsnip::set_engine(cfg$model[[nm]]$engine)
+  #   
+  # }
+  # if ("xgboost" %in% names(cfg$model)){
+  #   fun = getFromNamespace("boost_tree", "parsnip") 
+  #   nm = "xgboost"
+  #   models[["xgboost"]] = fun(
+  #       mtry = val_or_tune(cfg$model[[nm]]$mtry), 
+  #       trees = val_or_tune(cfg$model[[nm]]$trees), 
+  #       tree_depth = val_or_tune(cfg$model[[nm]]$tree_depth), 
+  #       learn_rate = val_or_tune(cfg$model[[nm]]$learn_rate), 
+  #       loss_reduction = val_or_tune(cfg$model[[nm]]$loss_reduction), 
+  #       stop_iter = val_or_tune(cfg$model[[nm]]$stop_iter),
+  #       mode = cfg$model[['xgboost']]$mode) |>
+  #     parsnip::set_engine(cfg$model[['xgboost']]$engine)
+  # }
+  # if ("lightgbm" %in% names(cfg$model)){
+  #   fun = getFromNamespace("boost_tree", "parsnip") 
+  #   nm = "lightgbm"
+  #   models[["lightgbm"]] = fun(
+  #     mtry = val_or_tune(cfg$model[[nm]]$mtry), 
+  #     trees = val_or_tune(cfg$model[[nm]]$trees), 
+  #     tree_depth = val_or_tune(cfg$model[[nm]]$tree_depth), 
+  #     learn_rate = val_or_tune(cfg$model[[nm]]$learn_rate), 
+  #     loss_reduction = val_or_tune(cfg$model[[nm]]$loss_reduction), 
+  #     stop_iter = val_or_tune(cfg$model[[nm]]$stop_iter),
+  #     mode = cfg$model[['lightgbm']]$mode) |>
+  #     parsnip::set_engine(cfg$model[['lightgbm']]$engine)
+  # }
+  # 
+  # if ("maxent" %in% names(cfg$model)){
+  #   fun = getFromNamespace("maxent", "tidysdm")
+  #   nm = "maxent"
+  #   models[["maxent"]] = fun(
+  #       feature_classes = val_or_tune(cfg$model[[nm]]$feature_classes),
+  #       regularization_multiplier = val_or_tune(cfg$model[[nm]]$regularization_multiplier),
+  #       mode = cfg$model$maxent$mode) |>
+  #     set_engine(cfg$model$maxent$engine)
+  # }
+  
+  rename_info = function(infos){
+    lapply(seq_along(infos),
+           function(i){
+             infos[[i]]$model = names(models)[i]
+             infos[[i]]
+           })
+  }
   wflow = workflowsets::workflow_set(
     preproc = list(default = rec),
-    models = models)
+    models = models) |>
+    dplyr::mutate(wflow_id = names(models),
+                  info = rename_info(.data$info))
   
   wflow
 }
@@ -192,7 +267,7 @@ read_workflow = function(cfg){
                        "workflow.Rds")
   if (!file.exists(filename)) stop("file not found:", filename)
   readRDS(filename) |>
-    dplyr::mutate(.workflows = unbundle_workflows(.data$.workflow))
+    dplyr::mutate(.workflow = unbundle_workflows(.data$.workflow))
 }
 
 
@@ -213,7 +288,7 @@ write_workflow = function(x, cfg){
                        "data",
                        "workflow.Rds")
   x |>
-    dplyr::mutate(.workflows = bundle_workflows(.data$.workflow)) |>
+    dplyr::mutate(.workflow = bundle_workflows(.data$.workflow)) |>
     saveRDS(filename) 
   invisible(x)
 }
@@ -230,4 +305,61 @@ get_model_type = function(x){
     class() |>
     getElement(1)
 }
+
+get_workflow_engine = function(x){
+  #' Given a workflow, extract the engine used
+  #' 
+  #' @parm x a workflow object
+  #' @return character workflow name
+  workflows::extract_spec_parsnip(x)$engine
+}
+
+
+extract_hyperparameters = function(x){
+  #' Given a table with one or more workflows, extract the 
+  #' best hyperparameters and return in a named list suitable for saving to 
+  #' yaml format
+  #' 
+  #' @param x data frame of workflowsets
+  #' @return named list (one element per row of x) of hyperparameters
+  
+  x |>
+    dplyr::rowwise() |>
+    dplyr::group_map(
+      function(row, key){
+        args = workflows::extract_spec_parsnip(row$.workflow[[1]])$args #$fit$fit$spec$args
+        sapply(names(args),
+           function(nm){
+             rlang::eval_tidy(args[[nm]])
+           })
+        
+      }) |>
+  rlang::set_names(x$wflow_id)
+}
+
+write_hyperparameters = function(x, cfg){
+  #' Write a best hyperparameters file
+  #' @param x list of best hyperparameters for one or more workflow models
+  #' @param cfg configuration list
+  #' @return the input list of hyperparameters
+  filename = data_path(scientific_name(cfg$scientificname), 
+                       cfg$version, 
+                       "data",
+                       "best_hyperparameters.yaml")
+  yaml::write_yaml(x, filename)
+  x
+}
+ 
+read_hyperparameters = function(cfg){
+  #' Read a best hyperparameters file
+  #' @param cfg configuration list
+  #' @return a list of best hyperparameter values
+  filename = data_path(scientific_name(cfg$scientificname), 
+                       cfg$version, 
+                       "data",
+                       "best_hyperparameters.yaml")
+  yaml::read_yaml(filename)
+} 
+
+
 
