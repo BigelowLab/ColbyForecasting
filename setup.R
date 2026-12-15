@@ -8,11 +8,13 @@ packages = list(
            "ggplot2", "httr", "httr2", "imager", "patchwork", "pdp", "ranger", 
            "readr", "remotes", "rlang", "rnaturalearth", "robis", "sf", 
            "spatialsample", "stars", "tidyr", "tidysdm", "usethis", 
-           "workflowsets", "yaml", "fpp3", "tidymodels", "bonsai"),
+           "workflowsets", "yaml", "fpp3", "tidymodels", "bonsai",
+           "argparser"),
   GITHUB = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
     maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),
-    ColbyForecastingDocs = c(repos = "BigelowLab/ColbyForecastingDocs", ref = "main"))
+    ColbyForecastingDocs = c(repos = "BigelowLab/ColbyForecastingDocs", ref = "main"),
+    compressr = c(repos = "BigelowLab/compressr", ref = "main"))
 )
 
 # And here we check for prior installations and install locally as needed

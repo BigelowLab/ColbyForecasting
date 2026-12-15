@@ -155,3 +155,15 @@ cfg |>
   build_workflow() |>
   build_prediction()
 ```
+
+# Kyle's approach
+
+```
+
+models = workflow_map()
+model_ranks = metric_table(models)
+
+  
+  
+
+

@@ -1,4 +1,5 @@
 workflowset_selectomatic = function(wflow, splitdata,
+                                    metrics = tidysdm::sdm_metric_set(yardstick::accuracy),
                                     filename = "workflowset",
                                     path = data_path("models")){
   
@@ -10,6 +11,7 @@ workflowset_selectomatic = function(wflow, splitdata,
   #' 
   #' @param wflow a workflow set with one or more workflows
   #' @param splitdata rsplit object with training and testing data
+  #' @param metrics [yardstick::metrics_set()] object
   #' @param filename str or NULL, a name for the file or NULL to not write
   #' @param path str or NULL, if not NULL then write each fitted workflow to file
   #' @return a tibble with one or more  "last_fit" model objects
@@ -26,7 +28,7 @@ workflowset_selectomatic = function(wflow, splitdata,
         these_metrics = dplyr::filter(m, .data$wflow_id == wid)
         tune::finalize_workflow(w, these_metrics) |>
           # now fit with all of the training data (and testing data for measuring)
-          tune::last_fit(splitdata, metrics = tidysdm::sdm_metric_set(yardstick::accuracy))
+          tune::last_fit(splitdata, metrics = metrics)
       }, simplify = FALSE) |> 
     dplyr::bind_rows() |>
     dplyr::mutate(wflow_id =  wflow$wflow_id, .before = 1)
