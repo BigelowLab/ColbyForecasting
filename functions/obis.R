@@ -1,11 +1,11 @@
 scientific_name = function(x = "Mola mola",
                            sep = "_"){
-  #' Convert a scientific name (Genus species) to a progammable one
+  #' Convert a scientific name (Genus species) to a programmable one
   #' ala Genus_species
   #' 
   #' @param x chr, a scientifc name
-  #' @param sep chr, the separator like "_" (default) or "%20%" for URLs
-  #' @return a progammable scientific name where spaces are replaced by underscores
+  #' @param sep chr, the separator like "_" (default)
+  #' @return a programmable scientific name where spaces are replaced by underscores
   gsub(" ", sep[1], x, fixed = TRUE)
 }
 

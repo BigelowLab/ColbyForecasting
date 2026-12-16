@@ -89,22 +89,26 @@ map_observations = function(cfg,
   if (include_depth){
     gg = gg + 
       ggplot2::geom_sf(data = depth, 
-                       color = "gray50")
+                       color = "gray50",
+                       alpha = 0.4)
   }
    
   # add the coast
   gg = gg + 
     ggplot2::geom_sf(data = coast, color = "orange") 
 
-  
+  size = 3
+  alpha = 0.1
   int = tolower(interval[1])
+  
   if(int == "month"){
+    
     LON0 = -67
     LAT0 = 46
     all_counts = dplyr::count(sf::st_drop_geometry(x), .data$month)
     
     gg = gg + 
-      ggplot2::geom_sf(size = 0.3, alpha = 0.1, color = "blue") + 
+      ggplot2::geom_sf(size = size, alpha = alpha, color = "blue") + 
       ggplot2::geom_text(data = all_counts,
                          mapping = ggplot2::aes(x = LON0, 
                                                 y = LAT0, 
@@ -114,13 +118,13 @@ map_observations = function(cfg,
   } else if (int == "year"){
     gg = gg +
       ggplot2::geom_sf(mapping = ggplot2::aes(color = year),
-                       size = 0.3, alpha = 0.1) + 
+                       size = size, alpha = alpha) + 
       ggplot2::scale_color_distiller(palette = "Purples", 
                                     type = "seq", 
                                     direction = 1)
   }  else {
     gg = gg +
-      ggplot2::geom_sf(size = 0.3, alpha = 0.1, color = "blue")
+      ggplot2::geom_sf(size = size, alpha = alpha, color = "blue")
   }
   
   gg = gg + 

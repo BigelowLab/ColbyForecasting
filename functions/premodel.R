@@ -14,15 +14,15 @@ split_model_data = function(cfg,
   nms = names(cfg$premodel$initial)
   init_strategy = nms[!(nms %in% "seed")]
   if (init_strategy == "spatial_initial_split"){
-  
+    # spatial_initial_split(data, prop, strategy, ...)
     # see https://github.com/EvolEcolGroup/tidysdm/issues/113#issuecomment-7112791973
-    splinit = tidysdm::spatial_initial_split(data = x,
-                                             prop = cfg$premodel$initial[[init_strategy]]$prop,
+    splinit = tidysdm::spatial_initial_split(x,
+                                             cfg$premodel$initial[[init_strategy]]$prop,
                                              strategy = spatial_block_cv)
   } else {
     splinit = rsample::initial_split(data = x,
                                      prop = cfg$premodel$initial[[init_strategy]]$prop,
-                                     strata = "class")
+                                     strata = class)
   }
   
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") |>
@@ -96,7 +96,7 @@ map_initial_split = function(x, cfg, save_file = FALSE){
   #' @param save_file logical, if TRUE save an image
   #' @return ggplot2 object
   coast = read_coastline()
-  if (inherits(data, 'initial_split')){
+  if (inherits(x, 'initial_split')){
     d = dplyr::bind_rows(rsample::training(x) |>
                            dplyr::mutate(group = "training"),
                          rsample::testing(x) |>

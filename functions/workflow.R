@@ -76,6 +76,7 @@ build_workflow = function(cfg){
                                                cfg$scientificname,
                                                cfg$version,
                                                row$wflow_id)))
+        
         # https://stackoverflow.com/questions/79907111/error-with-xgboost-predicting-on-new-data-when-there-is-no-target-column
         if (!inherits(gg, "try-error")){
           ofile = version_path(cfg, 
@@ -218,7 +219,7 @@ read_model_fit_metrics = function(cfg){
   #' Read model fit metrics table
   #' 
   #' @param cfg configuration list
-  #' @retunr data fram of metrics (one model per row)
+  #' @return data fram of metrics (one model per row)
  filename = version_path(cfg,
                          "data",
                          "model_fit_metrics.csv") 
@@ -284,7 +285,7 @@ get_model_type = function(x){
 get_workflow_engine = function(x){
   #' Given a workflow, extract the engine used
   #' 
-  #' @parm x a workflow object
+  #' @param x a workflow object
   #' @return character workflow name
   workflows::extract_spec_parsnip(x)$engine
 }

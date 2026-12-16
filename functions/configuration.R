@@ -11,9 +11,15 @@ new_version = function(cfg){
                                 scientific_name(cfg$scientificname),
                                 cfg$version),
                 graphics = TRUE)
-    if (resp <= 1) {
-      message("new version not created")
+    if (resp != 1) {
+      message(sprintf("new version not created %s %s",
+                      scientific_name(cfg$scientificname),
+                      cfg$version))
       return(cfg)
+    } else {
+      message(sprintf("overwriting existing version %s %s",
+                     scientific_name(cfg$scientificname),
+                     cfg$version))
     }
   }
   
@@ -24,7 +30,7 @@ new_version = function(cfg){
     invisible()
 }
 
-cfg_template = function(name = "mola",
+cfg_template = function(species = "mola",
                         scientificname = "Mola mola",
                         version = "v1.00",
                         notes = "none",
@@ -35,7 +41,7 @@ cfg_template = function(name = "mola",
   
   #' Create a template configuration
   #' 
-  #' @param name chr, the short easy name of the species (no spaces, weird characters or caps)
+  #' @param species chr, the short easy name of the species (no spaces, weird characters or caps)
   #' @param scientificname chr, the formal display name for plots and reports
   #' @param version chr, the version identifier
   #' @param notes chr one or more lines of notes
@@ -50,7 +56,7 @@ cfg_template = function(name = "mola",
   cfg = yaml::read_yaml(data_path("config", "template.yaml"))
   
   # copy over the user's stuff
-  cfg$name = name[1]
+  cfg$species = species[1]
   cfg$scientificname = scientificname[1]
   cfg$version = version[1]
   cfg$bbox = bbox
