@@ -11,9 +11,10 @@ month_lut = function(){
 
 keep_under = function(x, under = 12){
   
-  #' Coerce a set of whole numbers between 1 and `under`.  Wrapping occurs such 
-  #' month 13 is associated with January while month 0 is associated with
-  #' December.
+  #' Coerce a set of whole numbers between 1 and `under`. 
+  
+  #' Wrapping occurs such that month 13 is associated with January while month 
+  #' 0 is associated with December.
   #' 
   #' @param x one of more numbers, which will be rounded
   #' @param under num, the upper range of numbers to coerce within
@@ -27,19 +28,25 @@ month_as_name = function(x = seq_len(12),
   #' @param x num one or more month numbers
   #' @param lut named month look up table
   #' @return month names (abbreviated)
-
+  
   names(lut[keep_under(x, under = 12)])
 }
 
 month_as_number = function(x = month.abb,
                            lut = month_lut()){
   
-  #' Convert month names  (abbreviated)  to month numbers
+  #' Convert month names (abbreviated) to month numbers
   #' 
-  #' @param x str one or more month names
+  #' @param x str one or more month names as character or factor
   #' @param lut named month look up table
   #' @return month numbers (1-12)
   #' 
-  lut[x]
+  if (inherits(x, "character")){
+    x = lut[x]
+  }
+  if (inherits(x, "factor")){
+    x = lut[as.character(x)]
+  }
+  x
 }
 

@@ -1,63 +1,115 @@
+new_version = function(cfg){
+  #' Create a new version directory given a configuration list
+  #' 
+  #' @param cfg configuration list
+  #' @return the input configuration list
+  
+  path = version_path(cfg)
+  if (dir.exists(path)){
+    resp = menu(c("overwrite the exisiting directory", "cancel"), 
+                title = sprintf("That version already exists! %s %s",
+                                scientific_name(cfg$scientificname),
+                                cfg$version),
+                graphics = TRUE)
+    if (resp != 1) {
+      message(sprintf("new version not created %s %s",
+                      scientific_name(cfg$scientificname),
+                      cfg$version))
+      return(cfg)
+    } else {
+      message(sprintf("overwriting existing version %s %s",
+                     scientific_name(cfg$scientificname),
+                     cfg$version))
+    }
+  }
+  
+  ok = make_path(path)
+  ok = make_path(version_path(cfg, "data")) |> make_path()
+  ok = make_path(version_path(cfg, "images")) |> make_path()
+  write_configuration(cfg) |>
+    invisible()
+}
 
-read_configuration = function(scientificname = "Canis familiaris",
-                              version = "v001",
-                              path = data_path("models")){
+cfg_template = function(species = "mola",
+                        scientificname = "Mola mola",
+                        version = "v1.00",
+                        notes = "none",
+                        verbose = TRUE,
+                        bbox = colby_bbox(form = "vector"),
+                        models = c("glm", "rf", "xgboost", "lightgbm", "maxent"),
+                        sampling = c("basic", "spatial")[2]){
+  
+  #' Create a template configuration
+  #' 
+  #' @param species chr, the short easy name of the species (no spaces, weird characters or caps)
+  #' @param scientificname chr, the formal display name for plots and reports
+  #' @param version chr, the version identifier
+  #' @param notes chr one or more lines of notes
+  #' @param verbose logical, if TRUE then output helpful messages
+  #' @param bbox num, 4 element bounding box (xmin, ymin, xmax, ymax)
+  #' @param models chr, one or more models to retain
+  #' @param sampling chr, one sampling style - either "basic" or "spatial"
+  #' @return configuration list
+  
+  
+  
+  cfg = yaml::read_yaml(data_path("config", "template.yaml"))
+  
+  # copy over the user's stuff
+  cfg$species = species[1]
+  cfg$scientificname = scientificname[1]
+  cfg$version = version[1]
+  cfg$bbox = bbox
+  
+  # models?
+  cfg$model = cfg$model[models]
+  
+  # sampling?
+  if (tolower(sampling[1]) == "spatial"){
+    cfg$premodel$initial$initial_split = NULL
+    cfg$premodel$folds$vfold_cv = NULL
+  } else {
+    cfg$premodel$initial$spatial_initial_split = NULL
+    cfg$premodel$folds$spatial_block_cv = NULL
+  }
+  
+  
+  cfg
+}
+
+read_configuration = function(scientificname = "Mola mola",
+                              version = "v1.00",
+                              path = data_path(scientific_name(scientificname), version)){
   
   #' Given a version identifier, read a configuration
   #' 
-  #' @param scientificname str the scientific name
-  #' @param version chr the version identifier (defaults to 'v001')
-  #' @param path chr you personal model data path (defaults to `data_path("models")`)
+  #' @param scientificname str species name
+  #' @param version chr the version identifier (defaults to "v1.00")
+  #' @param path chr you personal model data path (defaults to `data_path(scientific_name(scientificname))`)
   #' @return configuration list
   
-  filename = file.path(path, sprintf("%s-%s.yaml", 
-                                     gsub(" ", "_", scientificname[1], fixed = TRUE),
-                                     version[1]))
+  filename = file.path(path, "config.yaml")
   yaml::read_yaml(filename)
 }
 
-
-
-write_configuration = function(cfg = list(version = "v000", 
-                                          species = "Canis familiaris"),
-                              path = data_path("models")){
-  
-  #' Given a versioned configuration write a configuration
-  #' 
-  #' @param cfg list, must have element named "version"
-  #' @param path chr you personal model data path (defaults to `data_path("models")`)
-  #' @return the input configuration list
-  
-  if (!"version" %in% names(cfg)) stop("input config must have version element")
-  
-  filename = file.path(path, sprintf("%s-%s.yaml", 
-                                     gsub(" ", "_", cfg$scientificname[1], fixed = TRUE),
-                                     cfg$version[1]))
-  yaml::write_yaml(cfg, filename)
+read_config = function(...){
+  #' @rdname read_configuration
+  read_configuration(...)
 }
 
 
+write_configuration = function(cfg){
+  #' @rdname read_configuration
+  if (!"version" %in% names(cfg)) stop("input config must have version element")
+  
+  path = data_path(scientific_name(cfg$scientificname), cfg$version) |> make_path()
+  
+  filename = file.path(path, "config.yaml")
+  ok = yaml::write_yaml(cfg, filename)
+  cfg
+}
 
-read_configurations = function(scientificname, versions,
-                               path = data_path("models")){
-  
-  #' Read one or more configurations into a table. 
-  #' 
-  #' Note that if configurations differ in the number of elements, the output
-  #' will contains ALL elements (the union of elements) with missing items assigned
-  #' to NA or NULL as appropriate.
-  #' 
-  #' @param scientificname str one scientific name (only one)
-  #' @param versions chr one or more versions
-  #' @param path the model data path
-  #' @return table of config values
-  
-  x = lapply(versions,
-             function(ver){
-               x = read_configuration(scientificname, ver, path = path) |>
-                 dplyr::as_tibble()
-               return(x)
-             }) |>
-    dplyr::bind_rows()
-  return(x)
+write_config = function(...){
+  #' @rdname read_configuration
+  write_configuration(...)
 }

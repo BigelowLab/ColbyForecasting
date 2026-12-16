@@ -1,4 +1,13 @@
-
+scientific_name = function(x = "Mola mola",
+                           sep = "_"){
+  #' Convert a scientific name (Genus species) to a programmable one
+  #' ala Genus_species
+  #' 
+  #' @param x chr, a scientifc name
+  #' @param sep chr, the separator like "_" (default)
+  #' @return a programmable scientific name where spaces are replaced by underscores
+  gsub(" ", sep[1], x, fixed = TRUE)
+}
 
 standard_obis_fields = function(){
   #' Retrieve a vector of standard OBIS fields
@@ -12,7 +21,7 @@ standard_obis_fields = function(){
              "absence",
              "decimalLongitude",
              "decimalLatitude",
-             "abscence")
+             "absence")
   return(fields)
 }
 
@@ -94,7 +103,7 @@ fetch_obis = function(scientificname = "Mola mola",
                 if (tidy) x = tidy_obis(x, fields = fields, crs = crs)
                 sf::write_sf(x, 
                              file.path(output_path, 
-                                       sprintf("%s.gpkg", gsub(" ", "_", species, fixed = TRUE))))
+                                       sprintf("%s.gpkg", scientific_name(species))))
               }) |>
     dplyr::bind_rows()
   return(xx)
@@ -114,32 +123,10 @@ read_obis = function(scientificname = "Mola mola",
   xx = lapply(scientificname,
               function(species){
                 filename = file.path(path, 
-                           sprintf("%s.gpkg", gsub(" ", "_", species, fixed = TRUE)))
+                           sprintf("%s.gpkg", scientific_name(species)))
                 sf::read_sf(filename)
               }) |>
     dplyr::bind_rows()
   return(xx)
 }
 
-
-
-
-browse_obis = function(id = "00040fa1-7acd-4731-bf1e-6dc16e30c7d4",
-                       base_url = "https://api.obis.org/v3/occurrence"){
-  
-  #' Browse the record for one unique id
-  #' 
-  #' @param id chr, a unique ID or an OBIS record (one row) If multiples are 
-  #'   provided all but the first are ignored.
-  #' @param root_url chr, the root url
-  #' @return NULL invisibly
-  #' @examples
-  #' \dontrun{
-  #'   obs = read_obis(scientificname = "Mola mola")
-  #'   one = obis |> slice(202)
-  #'   browse_obis(one)
-  #' }
-  
-  if (inherits(id, "data.frame")) id = dplyr::pull(id, id)
-  httr::BROWSE(file.path(base_url, id[1]))
-}

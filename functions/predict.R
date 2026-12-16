@@ -1,3 +1,63 @@
+build_prediction = function(cfg,
+                            what = "RCP85-2075-mon"){
+  #' Build a prediction raster set
+  #' 
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return the input configuration list
+  
+  # read in the fits
+  if (cfg$verbose) log_info("reading workflows")
+  wflow = read_workflow(cfg)
+  s = strsplit(what, "-", fixed = TRUE)[[1]]
+  
+  if (cfg$verbose) log_info("reading covariate data")
+  db = env_database() |>
+    dplyr::filter(.data$scenario == toupper(s[1]),
+                  .data$year == toupper(s[2]),
+                  .data$interval == tolower(s[3]),
+                  .data$var %in% cfg$covariates$names)
+  ix = c("month", "depth") %in% cfg$covariates$names 
+  if (any(ix)){
+    add = c("month", "depth")[ix]
+  } else {
+    add = NULL
+  }
+  
+  env = read_env(db, add = add, log_me = cfg$covariates$log_me)
+  
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  if (cfg$verbose) log_info("building and saving predictions")
+  pp = predict_stars(wflow, env)
+  #names(pp) <- strsplit(names(pp), "_", fixed = TRUE) |>
+  #  sapply("[[", 2)
+  pp = write_prediction(pp, cfg, what = what)
+  
+  if (cfg$verbose) log_info("mapping predictions")
+  
+  obs = read_obsbkg(cfg) |>
+    dplyr::filter(class == "presence") |>
+    dplyr::mutate(month = factor_month(.data$month))
+    
+  for (nm in names(pp)){
+    gg = plot_prediction(pp[nm],
+                         title = sprintf("%s %s %s",
+                                         cfg$scientificname,
+                                         cfg$version,
+                                         nm),
+                         points = obs) 
+    filename = version_path(cfg, "images",
+                            sprintf("prediction_%s_%s.png", 
+                                    what, nm)) 
+    ggsave(filename, plot = gg,
+           width = 8, height = 8)
+  }
+  
+ invisible(cfg)
+}
+
+
 
 predict_table = function(wflow, newdata, type = "prob", threshold = 0.5, ...){
   
@@ -11,6 +71,7 @@ predict_table = function(wflow, newdata, type = "prob", threshold = 0.5, ...){
   #' @return a table of predictions with the orginal class label
   
   lvls = levels(newdata$class)
+  if (is.null(lvls)) lvls = class_levels()
   predict(wflow, newdata, type = type, ...) |>
     dplyr::mutate(.pred = if_else(.pred_presence >= threshold, lvls[1], lvls[2]) |>
                     factor(levels = lvls),
@@ -23,19 +84,22 @@ get_response_type = function(name){
   #' A little function to accept a model name and return the
   #' appropriate value for the `type` argument to predict
   #'
-  #' @param name str, the model specification name
+  #' @param name str, the model specification name or engine name
   #' @return str, the appropriate value for response type
   switch(name,
          "logistic_reg" = "response",
+         "glm" = "response",
          "rand_forest" = "response",
+         "ranger" = "response",
          "boost_tree" = "response",
+         "xgboost" = "response",
+         "lightgbm" = "response",
          "maxnet" = "cloglog",
          "maxent" = "cloglog",
          stop("name not known: ", name))
 } 
 
 predict_stars = function(x, newdata, 
-                         wids = dplyr::pull(x, dplyr::all_of("wflow_id")),
                          type = "prob", 
                          threshold = 0.5, 
                          ...){
@@ -44,13 +108,12 @@ predict_stars = function(x, newdata,
   #' 
   #' @param x a workflow set table
   #' @param newdata stars data
-  #' @param wids str one or more workflow ids
   #' @param typ chr the type of prediction, by default "prob" - see `?predict.model_fit`
   #' @param threshold num the aribitray threshold used to define the outcome
   #' @param ... other arguments for `predict.model_fit`
   #' @return a stars object
   
-  lvls = c("presence", "background")
+  lvls = class_levels() # c("presence", "background")
   d = names(stars::st_dimensions(newdata))
   months = stars::st_get_dimension_values(newdata, 3)
   along = list(months) |>
@@ -58,12 +121,12 @@ predict_stars = function(x, newdata,
   mask = read_mask()
   isna = is.na(mask[['mask']]) |> as.vector()
   ss = x |>
-    dplyr::filter(.data$wflow_id %in% wids) |>
     dplyr::rowwise() |>
     dplyr::group_map(
       function(row, key){
         
         mtype = model_fit_spec(row)
+        engine = get_workflow_engine(row$.workflow[[1]])
         #cat("mtype", mtype, "\n")
         model = row$.workflow[[1]] |>
           workflows::extract_fit_engine()
@@ -73,18 +136,20 @@ predict_stars = function(x, newdata,
                      thismonth = dplyr::slice(newdata, "month", imonth)
                      
                      if (mtype == "boost_tree")  {
-                       pred = predict(model, 
-                                 thismonth |> as.data.frame(add_coordinates = FALSE),
-                                 type = get_response_type(mtype))
+                       mat = thismonth |> as.data.frame(add_coordinates = FALSE) |>
+                         as.matrix()
+                       pred = suppressWarnings(predict(model, 
+                                 mat,
+                                 type = get_response_type(engine)))
                        pred[isna] <- NA
                        p = thismonth[1]
                        p[[1]][] <- pred
                      } else if (mtype == "rand_forest") {
-                       p = predict(thismonth, model, type = get_response_type(mtype))[1]
+                       p = predict(thismonth, model, type = get_response_type(engine))[1]
                      } else if (mtype == "logistic_reg"){
-                       p = predict(thismonth, model, type = get_response_type(mtype))
+                       p = predict(thismonth, model, type = get_response_type(engine))
                      } else if (mtype %in% c("maxent", "maxnet") ){
-                       p = predict(thismonth, model, type = get_response_type(mtype))
+                       p = predict(thismonth, model, type = get_response_type(engine))
                      } else {
                        stop("model type not known: ", mtype)
                      }
@@ -114,18 +179,19 @@ threshold_prediction = function(x, threshold = 0.5){
                                        exclude = NULL)))
 }
 
-plot_prediction = function(x,
-                          colors = c("magma",
-                                     "inferno",
-                                     "plasma",
-                                     "viridis",
-                                     "cividis",
-                                     "rocket",
-                                     "mako",
-                                     "turbo")[1],
-                          coast = read_coastline(),
-                          coast_color = "white",
-                          title = "Prediction Map"){
+plot_prediction = function(x, 
+                           colors = c("magma",
+                                      "inferno",
+                                      "plasma",
+                                      "viridis",
+                                      "cividis",
+                                      "rocket",
+                                      "mako",
+                                      "turbo")[1],
+                           coast = read_coastline(),
+                           coast_color = "white",
+                           title = "Prediction Map",
+                           points = NULL){
   
   #' Plot a single stars attribute (variable) over many months
   #' 
@@ -138,24 +204,39 @@ plot_prediction = function(x,
   #' @param title str the title to apply to the plot
   #' @return a ggplot2 object
   
+  
+  
   if (inherits(x[[1]][1], "numeric")){
     gg = ggplot2::ggplot() +
       stars::geom_stars(data = x[1]) + 
       ggplot2::scale_fill_viridis_c(option = colors[1], 
                                     limits = c(0,1), 
-                                    na.value = "grey50") + 
-      ggplot2::facet_wrap(~month)
+                                    na.value = "grey50")
+    if (!is.null(points)){
+      gg = gg + 
+        ggplot2::geom_sf(data = points,
+                         shape = "+",
+                         color = "light blue")
+    }
+      gg = gg + ggplot2::facet_wrap(~month)
   } else {
     cols = c(absence = "black", presence = "orange", land = "grey50")           
     gg = ggplot2::ggplot() +
       stars::geom_stars(data = x[1]) + 
-      ggplot2::scale_fill_manual(values = cols, na.value = "grey50") + 
+      ggplot2::scale_fill_manual(values = cols, na.value = "grey50") 
+    if (!is.null(points)){
+      gg = gg + 
+        ggplot2::geom_sf(data = points,
+                         shape = "+", 
+                         color = "light blue")
+    }
+    gg = gg + ggplot2::facet_wrap(~month)
       ggplot2::facet_wrap(~month)
   }
   
   gg = gg + 
     ggplot2::labs(x = "Longitude", y = "Latitude",
-                title = title) 
+                  title = title) 
   
   if (!is.null(coast)) {
     gg = gg + 
@@ -168,58 +249,32 @@ plot_prediction = function(x,
   gg
 }
 
-write_prediction = function(x, 
-                            scientificname = "Mola mola",
-                            version = "v1",
-                            year = "CURRENT",
-                            scenario = "CURRENT",
-                            path = data_path("predictions")){
+write_prediction = function(x, cfg, what = "unknown"){
   
   #' Save a prediction to file
   #' 
   #' @param x stars object with one or more time layers
-  #' @param scientificname chr, the name of the species
-  #' @param version chr, the version identifier
-  #' @param year chr, one of CURRENT, 2055 or 2075
-  #' @param scenario chr, one of CURRENT, RCP45 or RCP85
-  #' @param path chr the data path
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
   #' @return the input object x invisibly (also suitable for piping)
   
   stopifnot(inherits(x, "stars"))
-  path = make_path(path)
-  
-  filename = sprintf("%s-%s-%s-%s.rds",
-                     gsub(" ", "_", scientificname, fixed = TRUE),
-                     version[1],
-                     year[1],
-                     scenario[1])
-  saveRDS(x, file.path(path, filename))
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  saveRDS(x, filename)
   invisible(x)
 }
 
 
-read_prediction = function(x,
-                           scientificname = "Mola mola",
-                           version = "v1",
-                           year = "CURRENT",
-                           scenario = "CURRENT",
-                           path = data_path("predictions")){
-  #' Read a prediction from file
+read_prediction = function(cfg, what = "RCP85-2075-mon"){
+  #' Read a prediction to file
   #' 
-  #' @param x stars object with one or more time layers
-  #' @param scientificname chr, the name of the species
-  #' @param version chr, the version identifier
-  #' @param year chr, one of CURRENT, 2055 or 2075
-  #' @param scenario chr, one of CURRENT, RCP45 or RCP85
-  #' @param path chr the data path
-  #' @return the input object x (suitable for piping)
-  
-  filename = file.path(path,
-                       sprintf("%s-%s-%s-%s.rds",
-                               gsub(" ", "_", scientificname, fixed = TRUE),
-                               version[1],
-                               year[1],
-                               scenario[1]))
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return stars object of predictions
+  #' 
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
   if (!file.exists(filename)) stop("file not found: ", filename)
   readRDS(filename)
 }

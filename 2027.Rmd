@@ -1,0 +1,169 @@
+---
+title: "2027"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+source("setup.R")
+```
+
+# Selecting a species
+```
+cfg = cfg_template()
+```
+
+Edit the config.
+
+```
+cfg1 = write_configuration(cfg) # -> data/<species>/<version>/config.yaml
+
+cfg2 = read_configuration(scientificname = "Mola mola",
+                         version = "v1.00")
+                         
+identical(cfg1, cfg2)
+```
+
+Start fresh
+
+```{r}
+cfg = read_configuration(scientificname = "Mola mola",
+                         version = "v1.00")
+str(cfg)
+```
+
+Explore OBIS taxa
+
+```{r taxon}
+cfg = fetch_taxon(cfg)       # -> data/obis/<species>-taxon.yaml
+taxon_info = read_taxon(cfg)
+str(taxon_info)
+```
+
+```{r}
+browse_taxon(cfg)
+```
+
+Fetch observations, select obsbkg, extract env data
+
+```{r fetch}
+cfg = cfg |> 
+  fetch_observations() # -> data/obis/<species>.gpkg
+```
+
+
+
+Explore observations
+
+```{r explore}
+map_observations(cfg, interval = "month")       # -> data/<species>/<version>/<images>/map_month.png
+map_observations(cfg, interval = "year")        # -> data/<species>/<version>/<images>/map_year.png
+histogram_observations(cfg, interval = "year")  # -> data/<species>/<version>/<images>/histogram_year.png
+histogram_observations(cfg, interval = "month") # -> data/<species>/<version>/<images>/histogram_month.png
+
+# look in data/<species>/<version>/<images>/<filename.png>
+
+```
+
+Prep observations and background
+
+```
+cfg |>
+  select_obs_and_background() |>  # -> data/<species>/<version>/data/obsbkg.gpkg
+  obsbkg_extract_env()            # -> data/<species>/<version>/data/obsbkg_env.gpkg
+  
+# also 
+
+x = read_obsbkg_env(cfg)       # <- data/<species>/<version>/data/obsbkg_env.gpkg
+```
+  
+Explore obsbkg
+
+```
+map_obsbkg(cfg)             # -> data/<species>/<version>/<images>/map_obsbkg_month.png
+histogram_obsbkg_env(cfg)   # -> data/<species>/<version>/<images>/histogram_obsbkg_env.png
+```
+
+Extract covariate envoronmental data
+
+```
+extract_obsbkg_env(cfg)  # -> data/<species>/<version>/data/obsbkg_PRESENT-PRESENT-mon.gpkg 
+                         # ->                           .../obsbkg_RCP45-2055-mon.gpkg
+                         # ->                           .../obsbkg_RCP45-2075-mon.gpkg
+                         # ->                           .../obsbkg_RCP85-2055-mon.gpkg
+                         # ->                           .../obsbkg_RCP85-2075-mon.gpkg 
+                         # -> data/<species>/<version>/<images>/histogram_obsbkg_env.png
+x = read_obsbkg_env(cfg, name = "PRESENT-PRESENT-mon")
+
+```
+
+Pre-modeling subgrouping
+```
+split_model_data(cfg)   # -> data/<species>/<version>/data/obsbkg_initial_split.Rds
+                        # -> data/<species>/<version>/<images>/map_initial_split.png
+                        # -> data/<species>/<version>/data/obsbkg_cv_training_data.Rds
+                        # -> data/<species>/<version>/<images>/map_cv_training_data.png
+
+x = read_initial_split(cfg)    # <- data/<species>/<version>/data/obsbkg_initial_split.Rds
+x = read_cv_training_data(cfg) # <- data/<species>/<version>/data/obsbkg_cv_training_data.Rds
+```
+
+Build a workflow
+
+```
+build_workflow(cfg) 
+  # -> data/<species>/<version>/data/data/workflow.Rds
+  # -> data/<species>/<version>/data/model_fit_metrics.csv
+  # -> data/<species>/<version>/<images>/plot_confusion_matrix.png
+  # -> data/<species>/<version>/<images>/plot_roc_auc.png
+  # -> data/<species>/<version>/<images>/plot_var_imp.png
+  # -> data/<species>/<version>/<images>/plot_wflow_metrics.png
+  # -> data/<species>/<version>/<images>/plot_var_imp_<species>_<version>_<model>.png
+  
+x = read_workflow(cfg)          # <- data/<species>/<version>/data/data/workflow.Rds
+x = read_model_fit_metrics(cfg) # <- data/<species>/<version>/data/model_fit_metrics.csv
+```
+
+Build predictions
+
+```
+build_prediction(cfg, what = "RCP85-2075-mon")
+  # -> data/<species>/<version>/data/data/prediction_<what>.Rds
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+  # -> data/<species>/<version>/<images>/prediction_<what>_<model>.png
+
+pred = read_prediction(cfg, what = "RCP85-2027-mon") 
+   # <- data/<species>/<version>/data/data/prediction_<what>.Rds
+```
+
+
+The entire thing in a single statement
+
+```
+source("setup.R")
+cfg = read_configuration(version = "v1.01")
+
+cfg |>
+  select_obs_and_background() |>  
+  extract_obsbkg_env() |>
+  split_model_data() |>
+  build_workflow() |>
+  build_prediction()
+```
+
+# Kyle's approach
+
+```
+
+models = workflow_map()
+model_ranks = metric_table(models)
+
+  
+  
+
+

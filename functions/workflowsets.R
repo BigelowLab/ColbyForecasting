@@ -1,4 +1,5 @@
 workflowset_selectomatic = function(wflow, splitdata,
+                                    metrics = tidysdm::sdm_metric_set(yardstick::accuracy),
                                     filename = "workflowset",
                                     path = data_path("models")){
   
@@ -10,6 +11,7 @@ workflowset_selectomatic = function(wflow, splitdata,
   #' 
   #' @param wflow a workflow set with one or more workflows
   #' @param splitdata rsplit object with training and testing data
+  #' @param metrics [yardstick::metrics_set()] object
   #' @param filename str or NULL, a name for the file or NULL to not write
   #' @param path str or NULL, if not NULL then write each fitted workflow to file
   #' @return a tibble with one or more  "last_fit" model objects
@@ -26,7 +28,7 @@ workflowset_selectomatic = function(wflow, splitdata,
         these_metrics = dplyr::filter(m, .data$wflow_id == wid)
         tune::finalize_workflow(w, these_metrics) |>
           # now fit with all of the training data (and testing data for measuring)
-          tune::last_fit(splitdata, metrics = tidysdm::sdm_metric_set(yardstick::accuracy))
+          tune::last_fit(splitdata, metrics = metrics)
       }, simplify = FALSE) |> 
     dplyr::bind_rows() |>
     dplyr::mutate(wflow_id =  wflow$wflow_id, .before = 1)
@@ -186,28 +188,30 @@ model_fit_confmat = function(x = read_model_fit(),
 
 
 model_fit_pdp = function(x,
-                         wid = dplyr::pull(x, dplyr::all_of("wflow_id"))[1],
+                         cfg,
                          ...){
   
   #' Create a partial dependence plot for a model fit
   #' 
   #' @param x table of model fits
-  #' @param wid str the id of the workflow to plot (wflow_id)
+  #' @param cfg configuration list
   #' @param ... other arguments for the [partial_dependence_plot] function
   #' @return ggplot object
   
-  thisx = x |>
-    dplyr::filter(wflow_id == wid)
-  thisdata =  thisx$splits[[1]] |>
+  wid = dplyr::pull(x, dplyr::all_of("wflow_id"))[1]
+  
+  thisdata =  x$splits[[1]] |>
     rsample::training() |>
-    dplyr::select(-class) |>
-    sf::st_drop_geometry()
-  if (model_fit_spec(thisx) == "boost_tree"){
+    sf::st_drop_geometry() |>
+    dplyr::select(dplyr::all_of(cfg$covariates$names))
+    #dplyr::select(-class) #|>
+    #sf::st_drop_geometry()
+  if (model_fit_spec(x) == "boost_tree"){
     thisdata = as.matrix(thisdata)
   }
   pd = partial_dependence(
-         object = workflows::extract_fit_engine(thisx$.workflow[[1]]), 
-         v = model_fit_varnames(thisx), 
+         object = workflows::extract_fit_engine(x$.workflow[[1]]), 
+         v = model_fit_varnames(x), 
          data = thisdata,
          which_pred = "presence",
          prob = TRUE) 
@@ -344,7 +348,7 @@ model_fit_varimp = function(x,
   
   do_pred = function(m,d, rtype, mtype){
     if (mtype == "boost_tree"){
-      pred = predict(m, d,  type = rtype)
+      pred = predict(m, as.matrix(d),  type = rtype)
     } else if (mtype == "rand_forest"){
       pred = predict(m, d,  type = rtype)$predictions[,"presence"]
     } else if (mtype == "logistic_reg"){
@@ -432,12 +436,14 @@ model_fit_spec <- function(x){
     dplyr::rowwise() |>
     dplyr::group_map(
       function(row, key){
-        workflows::extract_spec_parsnip(row$.workflow[[1]]) |> 
+        sp = workflows::extract_spec_parsnip(row$.workflow[[1]]) |> 
           attr("class") |>
           getElement(1)
       }) |>
     unlist()
 }
+
+
 
 
 write_model_fit = function(x,

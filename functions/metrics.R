@@ -71,6 +71,63 @@ metrics_table = function(wf_set,
 }
 
 
+n_metric = function(x) {
+  #' function to extract the number of unique models
+  #'
+  #' @param x an extract_workflow_set_result output assigned from a model type
+  #' @return the number of unique models
+  n = length(unique(x$.metrics[[1]]$.config))
+  return(n)
+}
+
+metric_table = function(wf_set, model_type){
+  if(FALSE){
+    wf_set = wflowset
+    model_type = "glm"
+  }
+  results = wf_set |>
+    workflowsets::extract_workflow_set_result(model_type)
+  
+  show.best = function(results, metric_name, n = n_metric(results)) {
+    x = try(tune::show_best(results, metric = metric_name, n = n))
+    if (inherits(x, "try-error")) {
+      x = NULL
+    }
+    return(x)
+  }
+  
+  nr = which(sapply(results$.metrics, nrow) != 0) 
+  
+  best_tbl = if (length(nr) == 0) {
+    "No metrics returned"
+  } else {
+    lapply(unique(results$.metrics[[nr[1]]]$.metric), function(name){
+      show.best(results, name)
+    }) |>
+      dplyr::bind_rows() |>
+      dplyr::mutate(mean = dplyr::if_else(.metric == "brier_class", 1-mean, mean))
+  }
+  
+  
+  model_ranking = if (!inherits(best_tbl, "data.frame")) {
+    NULL
+  } else {
+    best_tbl |>
+      dplyr::group_by(.config) |>
+      dplyr::group_map(function(tbl, key){
+        dplyr::mutate(tbl, avg_score = mean(.data$mean, na.rm = TRUE)) |>
+          dplyr::select(-any_of(c("mean", "std_err")))
+      }, .keep = TRUE) |>
+      dplyr::bind_rows() |>
+      arrange(desc(avg_score))
+  }
+  
+  return(model_ranking)
+}
+
+
+
+
 #' function to extract the hyperparameters from the highest ranking model
 #' 
 #' @param ranked_tbl a ranked table of models ranked based on the average mean of metrics
@@ -85,3 +142,5 @@ best_hyperparams = function(ranked_tbl){
   
   return(hyperparams)
 }
+
+

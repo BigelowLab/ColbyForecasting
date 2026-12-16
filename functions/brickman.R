@@ -1,5 +1,5 @@
 
-brickman_variables = function(interval = c("mon", "ann", "all")[1]){
+env_variables = function(interval = c("mon", "ann", "all")[1]){
   
   #' Retrieve a listing of all Brickman variables
   #' 
@@ -35,7 +35,7 @@ brickman_variables = function(interval = c("mon", "ann", "all")[1]){
 }
 
 
-brickman_database = function(path = file.path(ROOT_DATA_PATH, "brickman")){
+env_database = function(path = env_path()){
   
   #' Read the Brickman database
   #' 
@@ -46,7 +46,7 @@ brickman_database = function(path = file.path(ROOT_DATA_PATH, "brickman")){
 }
 
 
-brickman_build_database = function(path = brickman_path()){
+env_build_database = function(path = env_path()){
   
   #' Build the Brickman database
   #' 
@@ -81,13 +81,13 @@ depth_first = function(x){
   x
 }
 
-read_brickman = function(db = brickman_database() |>
+read_env = function(db = env_database() |>
                            dplyr::filter(scenario == "PRESENT",
                                          year == "PRESENT",
                                          interval == "mon"), 
                          add = c("none", "depth", "month")[1], 
                          log_me = c("none", "depth", "Xbtm")[1],
-                         path = brickman_path()){
+                         path = env_path()){
 
   #' Read Brickman data given a database
   #' 
@@ -103,8 +103,8 @@ read_brickman = function(db = brickman_database() |>
   #' @param db table of database of one group type
   #' @param add str, zero or more static variable to add like "depth" and "month"
   #'  (as long as the database includes interval 'mon'). If the value is not
-  #'  "depth" and/or "month", like "none", then nothing is added.
-  #' @param log_me str, zero or more variable to log scale
+  #'  "depth" and/or "month", like "none" or NULL, then nothing is added.
+  #' @param log_me str, zero or more variable to log scale, "none" or NULL to skip
   #' @param path str, the brickman data path
   #' @return stars array
   
@@ -144,32 +144,35 @@ read_brickman = function(db = brickman_database() |>
   
   # add a month covariate if the user requests it AND it isn't already there 
   # AND the database includes mon
-  if (("month" %in% tolower(add)) && 
-      ("mon" %in% db$interval) && 
-      !("month" %in% names(x))){
-    x = c(stars_as_months(x), x, along = NA_integer_)
-  } # add month?
+  if (!is.null(add)){
+    if (("month" %in% tolower(add)) && 
+        ("mon" %in% db$interval) && 
+        !("month" %in% names(x))){
+      x = c(stars_as_months(x), x, along = NA_integer_)
+    } # add month?
+    
+    if (("depth" %in% tolower(add)) && !("depth" %in% names(x))){
+      db = env_database()
+      depth = read_env(db |> filter(scenario == "STATIC", var == "depth"))
+      if (length(dim(x) == 3)) {
+        dd = sapply(month.abb, function(mon) {depth}, simplify = FALSE)
+        depth = do.call(c, append(dd, list(along = list(month = month.abb))))
+      }
+      x = c(depth, x, along = NA_integer_)
+    } # add depth?
+  } # add is not NULL
   
-  if (("depth" %in% tolower(add)) && !("depth" %in% names(x))){
-    db = brickman_database()
-    depth = read_brickman(db |> filter(scenario == "STATIC", var == "depth"))
-    if (length(dim(x) == 3)) {
-      dd = sapply(month.abb, function(mon) {depth}, simplify = FALSE)
-      depth = do.call(c, append(dd, list(along = list(month = month.abb))))
+  
+  if (!is.null(log_me)){
+    if ("Xbtm" %in% log_me && "Xbtm" %in% names(x)){
+      x = x |>
+        dplyr::mutate(Xbtm = log(Xbtm, base = 10))
     }
-    x = c(depth, x, along = NA_integer_)
-  } # add depth?
-  
-  if ("Xbtm" %in% log_me && "Xbtm" %in% names(x)){
-    x = x |>
-      dplyr::mutate(Xbtm = log(Xbtm, base = 10))
-  }
-  
-  if ("depth" %in% log_me && "depth" %in% names(x)){
-    x = x |>
-      dplyr::mutate(depth = log(depth, base = 10))
-  }
-  
+    if ("depth" %in% log_me && "depth" %in% names(x)){
+      x = x |>
+        dplyr::mutate(depth = log(depth, base = 10))
+    }
+  } # log_me is not NULL
   
   return(x)
 }
@@ -217,9 +220,9 @@ stars_as_months = function(template,
   return(r)
 }
 
-extract_brickman = function(x = read_brickman(), 
+extract_env = function(x = read_env(), 
                             y = gom_buoys(), 
-                            form = "long") {
+                            form = c("wide", "long")[2]) {
   
   #' Extract point data from a Brickman stars object
   #' 
@@ -233,7 +236,7 @@ extract_brickman = function(x = read_brickman(),
   
   d = dim(x)
   if ((length(d) >= 3) && ("month" %in% names(y))) {
-    return(extract_brickman_by_month(x, y, form = form))
+    return(extract_env_by_month(x, y, form = form))
   }
   
   n = nrow(y)
@@ -285,11 +288,11 @@ extract_brickman = function(x = read_brickman(),
 }
 
 
-extract_brickman_by_month = function(x = read_brickman(), 
-                                     y = gom_buoys(), 
-                                     form = "long") {
+extract_env_by_month = function(x = read_env(), 
+                                y = gom_buoys(), 
+                                form = "long") {
   
-  #' Extract point data from a Brickman stars object
+  #' Extract point data from a stars object
   #' 
   #' @param x stars object (with or without month dimension)
   #' @param y sf point data, if this has a "month" attribute then we extract by month
@@ -313,9 +316,9 @@ extract_brickman_by_month = function(x = read_brickman(),
     dplyr::group_by(month) |>
     dplyr::group_map(
       function(rows, key){
-        tempx = dplyr::slice(x, "month", month.abb[key$month])
+        tempx = dplyr::slice(x, "month", rows$month[1] |> month_as_number())
         r = stars::st_extract(tempx, sf::st_coordinates(rows)) |>
-          dplyr::as_tibble()
+          dplyr::as_tibble(.name_repair = "unique_quiet")
         dplyr::bind_cols(rows, r) |>
           dplyr::relocate(dplyr::all_of(geomcol), 
                           .after = dplyr::last_col())
@@ -325,7 +328,7 @@ extract_brickman_by_month = function(x = read_brickman(),
 
   if (tolower(form[1]) == "long"){
     z = z |>
-      tidyr::pivot_longer(!dplyr::all_of(c("month", "class", ".id", "Month", geomcol)),
+      tidyr::pivot_longer(!dplyr::any_of(c("month", "class", ".id", "Month", geomcol)),
                           names_to = "name",
                           values_to = "value") |>
       dplyr::relocate(dplyr::all_of(geomcol), 
@@ -334,35 +337,46 @@ extract_brickman_by_month = function(x = read_brickman(),
   z
 }
 
+
 read_mask = function(){
+  
   #' Read the mask raster for the predictor data
   #' @return a stars object
-
-  db = brickman_database() |>
-  dplyr::filter(var == "mask")
-  read_brickman(db) |>
+  
+  db = env_database() |>
+    filter(scenario == "STATIC", var == "mask")
+  read_env(db) |>
     rlang::set_names("mask")
 }
 
-
-read_depth = function(){
-  #' Read the depth raster for the predictor data
-  #' @return a stars object
+read_depth = function(contours = FALSE,
+                      breaks = c(20, 50, 100, 200, 400, 1000)){
   
-  db = brickman_database() |>
+  #' Read the depth raster for the predictor data
+  #' @param contours logical, if TRUE then return contour lines instead of a raster
+  #' @param breaks num, if contours requested then these are the breaks
+  #' @return a stars object or contour geometry
+  
+  db = env_database() |>
     dplyr::filter(var == "depth")
-  read_brickman(db) |>
+  x = read_env(db) |>
     rlang::set_names("depth")
+  
+  if (contours) {
+    x = stars::st_contour(x, breaks = breaks, contour_lines = TRUE) |>
+      dplyr::select("depth")
+  }
+  x
 }
 
 
-assemble_brickman= function(scenario = c("RCP85", "RCP45", "PRESENT"),
+assemble_env= function(scenario = c("RCP85", "RCP45", "PRESENT"),
                            year = c("2055", "2075", "PRESENT"),
                            vars = "all", 
                            interval = c("mon", "ann"), 
                            bb = colby_bbox(),
                            band_as_time = FALSE,
-                           path = brickman_path()){
+                           path = env_path()){
   
   #' Read, warp, subset and archive all combinations of the raw Brickman data
   #' 
@@ -384,7 +398,7 @@ assemble_brickman= function(scenario = c("RCP85", "RCP45", "PRESENT"),
     interval = c("mon", "ann")[1]
     bb = colby_bbox()
     band_as_time = FALSE
-    path = brickman_path()
+    path = env_path()
   }
   
   # first load PRESENT
@@ -396,7 +410,7 @@ assemble_brickman= function(scenario = c("RCP85", "RCP45", "PRESENT"),
   # deal with bathymetry and land mask separately
   
   for (int in c("mon", "ann")){
-    vars = brickman_layers(interval = int)
+    vars = env_layers(interval = int)
     present = brickman::read_brickman(scenario = "PRESENT", 
                                       year = NA, 
                                       vars = vars |> 
