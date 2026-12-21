@@ -72,7 +72,8 @@ If that still doesn't work, we highly recommend trying [Rseek.org](https://rseek
 So there are 6 buoys, each with an attached attribute "name", "longname" and "id", as well as the spatial location datain the "geometry" column (just longitude and latitude in this case). We can easily plot these using the "name" column as a color key.  For more on plotting spatial data, see this [wiki page](Spatial).
 
 ```{r plot_buoys}
-plot(buoys['id'], axes = TRUE, pch = 16)
+ggplot() + 
+  geom_sf(data = buoys)
 ```
 
 Well, that's pretty, but without a shoreline it lacks context.  
@@ -90,10 +91,14 @@ In this case, each record of geometry is a "MULTILINESTRING", which is a group o
 Let's plot these geometries, and add the points on top.
 
 ```{r plot_coast_and_points, warning = FALSE}
-plot(coast, col = "orange", lwd = 2, axes = TRUE, reset = FALSE,
-     main = "Buoys in the Gulf of Maine")
-plot(st_geometry(buoys), pch = 1, cex = 0.5, add = TRUE)
-text(st_geometry(buoys), labels = buoys$id, cex = 0.7, adj = c(1,-0.1))
+ggplot() + 
+  geom_sf(data = coast, color = "orange") + 
+  geom_sf(data = buoys, size = 2) + 
+  geom_sf_text(data = buoys,
+                mapping = aes(label = id),
+               nudge_x = 0.45,
+               nudge_y = -0.2) + 
+  labs(x = "longitude", y = "latitude", title = "Buoys in the Gulf of Maine")
 ```
 
 ### Array data (aka raster data)
@@ -123,36 +128,36 @@ This loads quite a complex set of arrays, but they have spatial information atta
 Here we plot all 12 months of sea surface temperature, `SST`.  Note the they all share the same color scale so that they are easy to compare.
 
 ```{r plot_brickman}
-plot(current['SST'])
+ggplot() + 
+  geom_stars(data = current['SST']) + 
+  facet_wrap(~month)
 ```
 
-Just as we are able to plot linestrings/polygons along side points, we can also plot these with arrays (rasters).  To do this for one month ("Apr") of one variable ("SSS") we simply need to slice that data out of the `current` variable. 
+Just as we are able to plot linestrings/polygons along side points, we can also plot these with arrays (rasters).  To do this for one month ("Apr") of one variable ("SST") we simply need to slice that data out of the `current` variable. 
 
 ```{r april_sss}
-april_sss = current['SSS'] |>
+april_sst = current['SST'] |>
   slice("month", "Apr")
-april_sss
+april_sst
 ```
 
 Then it's just plot, plot, plot.
 
-```{r april_sss_plot}
-plot(april_sss, axes = TRUE, reset = FALSE)
-plot(st_geometry(coast), add = TRUE, col = "orange", lwd = 2)
-plot(st_geometry(buoys), add = TRUE, pch = 16, col = "purple")
+```{r april_sst_plot}
+ggplot() + 
+  geom_stars(data = april_sst) + 
+  geom_sf(data = coast, color = "orange") + 
+  geom_sf(data = buoys, col = "purple", size = 2) + 
+  labs(x = "longitude", y = "latitude", title = "April SST")
 ```
 
-We can plot **ALL** twelve months of a variable ("SST") with the coast and points shown. There is one slight modification to be made since a single call to `plot()` actually gets invoked 12 times for this data.  So where do we add in the buoys and coast? Fortunately, we can create what is called a "hook" function - *who knows where the name hook came from?*  Once the hook function is defined, it will be applied to the each of the 12 subplots.
+We can also modify the monthly plot grid to include the coastline and buoys.
 
-```{r hooking}
-# a little function that gets called just after each sub-plot
-# it simple adds the coast and buoy
-add_coast_and_buoys = function(){
-  plot(st_geometry(coast), col = "orange", lwd = 2, add = TRUE)
-  plot(st_geometry(buoys), pch = 16, col = "purple", add = TRUE)
-}
-
-# here we call the plot, and tell R where to call `add_coast_and_buoys()` after
-# each subplot is made
-plot(current['SST'], hook = add_coast_and_buoys)
+```{r monthly_full}
+ggplot() + 
+  geom_stars(data = current['SST']) + 
+  geom_sf(data = coast, color = "orange") + 
+  geom_sf(data = buoys, col = "purple", size = 2, shape = 1) + 
+  labs(x = "longitude", y = "latitude", title = "SST through the year") + 
+  facet_wrap(~month)
 ```
