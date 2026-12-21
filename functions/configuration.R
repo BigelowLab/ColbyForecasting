@@ -6,11 +6,16 @@ new_version = function(cfg){
   
   path = version_path(cfg)
   if (dir.exists(path)){
-    resp = menu(c("overwrite the exisiting directory", "cancel"), 
-                title = sprintf("That version already exists! %s %s",
-                                scientific_name(cfg$scientificname),
-                                cfg$version),
-                graphics = TRUE)
+    if(interactive()){
+      resp = menu(c("overwrite the exisiting directory", "cancel"), 
+                  title = sprintf("That version already exists! %s %s",
+                                  scientific_name(cfg$scientificname),
+                                  cfg$version),
+                  graphics = TRUE)
+    } else {
+      resp = 1
+    }
+    
     if (resp != 1) {
       message(sprintf("new version not created %s %s",
                       scientific_name(cfg$scientificname),

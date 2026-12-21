@@ -145,7 +145,7 @@ map_observations = function(cfg,
 }
 
 read_observations = function(cfg,
-                             filter_fun = NULL, 
+                             filter_fun = cfg[['obs_filter_fun']], 
                              ...){
   
   #' Read raw OBIS data and then possibly filter it
@@ -160,12 +160,6 @@ read_observations = function(cfg,
   x = read_obis(cfg$scientificname, ...) |>
     dplyr::mutate(month = factor(month, levels = month.abb))
   
-  # if the user provided a non-NULL filter function
-  if (is.null(filter_fun)){
-    if(!is.null(cfg$obs_filter_fun)){
-      filter_fun = cfg$obs_filter_fun
-    }
-  }
   if (!is.null(filter_fun)){
     fun = get(filter_fun)   # throws an error if not found
     x = x |>
@@ -184,8 +178,19 @@ mola_filter = function(x,
   #' 
   #' @param x data frame (possibly spatial), table of observations
   #' @param minimum_year num, threshold for year
-  x = dplyr::filter(x, !is.na(.data$eventDate), 
-                       .data$year >= minimum_year[1])
+  #' @return data frame possibly filtered
+  
+  x = dplyr::filter(x, 
+                    .data$basisOfRecord != "materialSample",
+                    !is.na(.data$eventDate), 
+                    .data$year >= minimum_year[1],
+                    !ia.na(.data$individualCount))
+  
+  mask = read_mask()
+  hitormiss = extract_env(mask, x)
+  x = dplyr::filter(x,
+                    hitormiss$value == 1)
+  
   return(x)
 }
 

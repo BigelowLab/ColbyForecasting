@@ -11,7 +11,7 @@ You should feel free to get the data for a couple of different species, if one b
 
 # What we need
 
-We need a dataset that covers the same area and time period that the [Brickman data]() covers.  We need to have some confidence that the observations are of living creatures in their natural habitat. [OBIS](https://obis.org/) serves a curated data set, but that doesn't mean it doesn't have errors and it certainly doesn't mean it is properly vetted for our purposes.  What follows is a tour through your data with a series of pauses to look at different variables in your data set.  At some of these pauses, we may decide to drop some records which will make the data set shrink in size. 
+We need a dataset that covers the same area and time period that [Brickman's environmental data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman) covers.  We need to have some confidence that the observations are of living creatures in their natural habitat. [OBIS](https://obis.org/) serves a curated data set, but that doesn't mean it doesn't have errors and it certainly doesn't mean it is properly vetted for our purposes.  What follows is a tour through your data with a series of pauses to look at different variables in your data set.  At some of these pauses, we may decide to drop some records which will make the data set shrink in size. 
 
 
 # Tour of your data
@@ -21,23 +21,25 @@ It is **SO IMPORTANT** to have a really good handle on your data. To get that ha
 
 # Setup
 
-As always, we start by running our setup function. Start RStudio/R, and relaod your project with the menu `File > Recent Projects`. Then source `setup.R`.  We'll also assign a new variable with our species name - we do that so it's easy to substitute in another species if needed.  We make it ALL CAPS so that it reminds us that it is more like a constant than a variable.
+As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu `File > Recent Projects`. Then source `setup.R`.  
 
 ```{r source_setup, warning = FALSE}
 source("setup.R")
-SPECIES = "Mola mola"
 ```
 
 # Observations
 
-Next is to read in the observations you have already downloaded for that species.
+We assume that you have already fetched data from OBIS for one ore more species.  If you haven't see the [Configuration tutorial](C01_configuration).
+
+First read in the configuration you want. Next is to read in the observations you have already downloaded for that species.
 
 ```{r read_obs}
-obs = read_obis(SPECIES)
+cfg = read_config(scientificname = "Mola mola", version = "v1.00")
+obs = read_observations(cfg, filter_fun = NULL)
 obs
 ```
 
-The print out of the table only shows the first 10 rows (so your screen doesn't get filled up), and it tells you how many records you have.  A simple way to keep track of the number of records is to use the `dim()` functions which returns the number of rows and number of columns. I'm going to save the outout so we can compare after all of the filtering.
+The print out of the table only shows the first 10 rows (so your screen doesn't get filled up), and it tells you how many records you have.  A simple way to keep track of the number of records is to use the `dim()` functions which returns the number of rows and number of columns. I'm going to save the output so we can compare after all of the filtering.
 
 ```{r dim}
 dim_start = dim(obs)
@@ -58,25 +60,25 @@ If you are using a different species you may have different values for `basisOfR
 human = obs |>
   filter(basisOfRecord == "HumanObservation") |>
   slice(1) |>
-  browse_obis()
+  browse_observation()
 
 preserved = obs |>
   filter(basisOfRecord == "PreservedSpecimen") |>
   slice(1) |>
-  browse_obis()
+  browse_observation()
 
-checklist = obs |>
-  filter(basisOfRecord == "NomenclaturalChecklist") |>
+materialSample = obs |>
+  filter(basisOfRecord == "materialSample") |>
   slice(1) |>
-  browse_obis()
+  browse_observation()
 
 occurrence = obs |>
   filter(basisOfRecord == "Occurrence") |>
   slice(1) |>
-  browse_obis()
+  browse_observation()
 ```
 
-Next let's think about what our minimum requirements might be in order to build a model. To answer that we need to think about our environmental covariates in the Brickman data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman). That data has dimensions of x (longitude), y (latitude) and month.  In order to match obseravtions with that data, our observations must be complete in those three variables.  Let's take a look at a summary of the observations which will indicate the number of elements missing in each variable.
+Next let's think about what our minimum requirements might be in order to build a model. To answer that we need to think about our environmental covariates in the Brickman environmental data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman). That data has dimensions of x (longitude), y (latitude) and month.  In order to match observations with that data, our observations must be complete in those three variables.  Let's take a look at a summary of the observations which will indicate the number of elements missing in each variable.
 
 ```{r summary_obs}
 summary(obs)
@@ -84,7 +86,7 @@ summary(obs)
 
 ## `eventDate`
 
-For *Mola mola* there are some rows where `eventDate` is `NA`.  We need to filter those. The filter function looks for a vector of TRUE/FALSE values - one for each row.  In our case, we test the `eventDate` column to see if it is `NA`, but then we reverse the TRUE/FALSE logical with the preceding `!` (pronounded "bang!"). This we retain only the rows where `eventDate is not `NA`, and then we print the summary again.
+For some species there are some rows where `eventDate` is `NA`.  We need to filter those. The filter function looks for a vector of TRUE/FALSE values - one for each row.  In our case, we test the `eventDate` column to see if it is `NA`, but then we reverse the TRUE/FALSE logical with the preceding `!` (pronounded "bang!"). This we retain only the rows where `eventDate is not `NA`, and then we print the summary again.
 
 ```{r obs_filter_date}
 obs = obs |>
@@ -94,16 +96,16 @@ summary(obs)
 
 ## `individualCount`
 
-That's better, but we still have  315 `NA` values for `individualCount`.  Let's look at at least one record of those in detail; filter out one, and browse it.
+That's better, but we still have  many `NA` values for `individualCount`.  Let's look at at least one record of those in detail; filter out one, and browse it.
 
 ```{r obs_indcount}
 obs |>
   filter(is.na(individualCount)) |>
   slice(1) |>
-  browse_obis()
+  browse_observation()
 ```
 
-What you find is, of course, dependent upon the species you have selected and any prior filtering steps you may have taken. Some may find that the observation is of a carcass, or possibly a keyboard entry error.  How does one know without investigating each record.  It quickly turns into a data quality investigation which can take a lot of time, but may be the most important step you take.  In the interest of time for the class, we'll simply filter those out of our observation dataset.
+What you find is, of course, dependent upon the species you have selected and any prior filtering steps you may have taken. Some may find that the observation is of a carcass, or possibly a keyboard entry error.  Some might not have any record at all (the browser reports somehting about no records available.) How does one know without investigating each record?  It quickly turns into a data quality investigation which can take a lot of time, but may be the most important step you take.  In the interest of time for the class, we'll simply filter those out of our observation dataset.
 
 ```{r obs_filter_countless_dead}
 obs = obs |>
@@ -116,15 +118,15 @@ Well now one has to wonder about a single observation of 25 animals. Let's check
 ```{r obs_indcount_25}
 obs |>
   filter(individualCount == 25) |>
-  browse_obis()
+  browse_observation()
 ```
 
-OK, that seems like a legitimate source, and and it is possible, *Mola mola* can congregate for feeding, mating and possibly for karaoke parties. 
+OK, that seems like a legitimate source, and it is possible, *Mola mola* can congregate for feeding, mating and possibly for karaoke parties. 
 
 
 ## `year`
 
-We know that the "current" climate scenario for the Brickman model data define "current" as the 1982-2013 window.  It's just an average, and if you have values from 1970 to the current year, you probably are safe in including them.  But do your observations fall into those years?  Let's make a plot of the counts per year, with dashed lines shown the Brickman "current" cliamtology period.
+We know that the "current" climate scenario for the Brickman model data define "current" as the 1982-2013 window.  It's just an average, and if you have values from 1970 to the current year, you probably are safe to include them.  But do your observations fall into those years?  Let's make a plot of the counts per year, with dashed lines shown the Brickman "current" cliamtology period.
 
 ```{r plot_year}
 ggplot(data = obs,
@@ -133,7 +135,7 @@ ggplot(data = obs,
   geom_vline(xintercept = c(1982, 2013), linetype = "dashed") + 
   labs(title = "Counts per year")
 ```
-For this species, it seem like it is only the record from 1932 that might be a stretch, so let's filter that out by rejecting records before 1970. This time, instead of asking for a sumamry, we'll print the dimensions (rows, columns) of the table.
+Let's filter that out by rejecting records before 1970. This time, instead of asking for a summary, we'll print the dimensions (rows, columns) of the table.
 
 ```{r filter_earlier}
 obs = obs |>
@@ -153,8 +155,8 @@ ggplot(data = obs,
   geom_bar() + 
   labs(title = "Counts per month")
 ```
-
-Oh, rats!  By default `ggplot` plots in alpha-numeric order, which scrambles our month order.  To fix that we have to convert the `month` in a factor type while specifying the order of the factors, and we'll use the `mutate()` function to help us. You can learn more about factors in this [blog post](https://bigelowlab.github.io/tandy-blog/posts/2024-09-30_factor_foo/)
+::: {.callout-note collapse="true" title="Months are scrambled!"}
+If your months come out in a scrambled order then "oh, rats!"  By default `ggplot` plots in alpha-numeric order, which scrambles our month order.  To fix that we have to convert the `month` in a factor type while specifying the order of the factors, and we'll use the `mutate()` function to help us. You can learn more about factors in this [blog post](https://bigelowlab.github.io/tandy-blog/posts/2024-09-30_factor_foo/).  Of course, if you months are in January-December order then you don't have to wory about it.
 
 ```{r month_ordered}
 obs = obs |>
@@ -166,31 +168,33 @@ ggplot(data = obs,
   labs(title = "Counts per month")
 ```
 
-That's better! So, it may be the for *Mola mola* we might not be able to successfully model in the cold winter months. That's good to keep in mind.
+That's better! 
+:::
+
+So, it may be the for *Mola mola* we might not be able to successfully model in the cold winter months. That's good to keep in mind.
 
 ## `geometry` 
 
-Last, but certainly not least, we should consider the possibility that some observations might be on shore.  It happens!  We already know that some records included fish that were washed up on shore.  It's possible someone mis-keyed the longitude or latitude when entering the vaklues into the database.  It's alos possible that some observations fall just outside the areas where the Brickman data has values.  To look for these points, we'll load the Brickman mask (defines land vs water. Well, really it defines data vs no-data), and use that for further filtering.
-
-We need to load the Brickman database, and then filter it for the static variable called "mask".
+Last, but certainly not least, we should consider the possibility that some observations might be on shore.  It happens!  We already know that some records included fish that were washed up on shore.  It's possible someone mis-keyed the longitude or latitude when entering the values into the database.  It's alos possible that some observations fall just outside the areas where the Brickman data has values.  To look for these points, we'll load the Brickman mask (defines land vs water. Well, really it defines data vs no-data), and use that for further filtering.
 
 ```{r mask}
-db = brickman_database() |>
-  filter(scenario == "STATIC", var == "mask")
-mask = read_brickman(db)
+mask = read_mask()
 mask
 ```
 
 Let's see what our mask looks like with the observations drizzled on top. Because the mask only has values of 1 (data) or `NA` (no-data).  You'll note that we only want to plot the locations of the observations, so we strip `obs` of everyhting except its geometery.
 
 ```{r plot_mask}
-plot(mask, breaks = "equal", axes = TRUE, reset = FALSE)
-plot(st_geometry(obs), pch = ".", add = TRUE)
+coast = read_coastline()
+ggplot() + 
+  geom_stars(data = mask) + 
+  geom_sf(data = coast, color = "orange") + 
+  geom_sf(data = obs, shape = "+", color = "light blue", alpha = 0.5)
 ```
 Maybe with proper with squinting we can see some that fall into no-data areas.  The sure-fire way to tell is to extract the mask values at the point locations.
 
 ```{r mask_extract}
-hitOrMiss = extract_brickman(mask, obs)
+hitOrMiss = extract_env(mask, obs)
 hitOrMiss
 ```
 

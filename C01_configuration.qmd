@@ -1,0 +1,106 @@
+---
+title: "Configuration"
+format: html
+---
+
+# Learn about lists
+
+A list in R is a container that can contain any number of other things. Elements added to a list are stored in the ordered they are added, and you can tag individual elements with user-friendly names. There's a lot to learn about these very useful containers - [learn more here](https://www.spsanderson.com/steveondata/posts/2024-10-29/).
+
+# Configuration lists
+
+In this course we use lists (what worthy project wouldn't use them?), and in particular we use them as configurations. Configurations are lists that hold bits of info we need for processing and analyzing data. Here's a brief tutorial on using [lists as configurations](https://bigelowlab.github.io/handytandy/files-configurations.html) (aka configuration lists).
+
+# A template configuration
+
+We provide you with a starter kit configuration list that you can either edit within R, or open in the RStudio's text editor and make changes manually. Here we make a new configuration list for [ocean sunfish, *Mola mola*](https://en.wikipedia.org/wiki/Ocean_sunfish) from a a templating function.
+
+Start RStudio/R, and reload your project with the menu `File > Recent Projects`. Then source `setup.R`.  
+
+```{r start}
+source("setup.R")
+cfg = cfg_template(species = "sunfish",
+                   scientificname = "Mola mola",
+                   version = "v1.00",
+                   notes = "fist version - accepting all of the defaults")
+```
+
+You could print the list, `cfg`, right away with `print(cfg)` or just typing `cfg`,but it may look messy. A tidier way to display a complicated object like a list is to use the `str()` function which helps reveal the structure of the list - not just its contents.
+
+```{r srt()}
+str(cfg)
+```
+
+Obviously there is a lot going on in there. We'll describe the bits and pieces as we need them. But we should touch on how we'll use the list as a whole.
+
+# Using a configuration list in this project
+
+We'll be using the configuration list as a way to convey lots of information to functions, and, strangely, many of the functions we use will return the same list to you.  An example might look like this...
+
+```{r function}
+cfg = new_version(cfg)
+```
+
+Since the function returns what we passed in as an argument (*aka* parameter), then we are mainly interested in the side effects of the function.  Sure enough, if you look in your data directory you will see a new directory, `~/data/Mola_mola/v1.00`, has been created and populated. Use the "Files" tab in RStudio to navigate to that directory.
+
+```
+~/data/Mola_mola/v1.00
+├── config.yaml
+├── data
+└── images
+```
+
+# Chaining functions together
+
+Functions that return the input argument are easily assembled into a chain of functions.  We'll use the "pipe" `|>` pass the configuration list from one function to the next. Like the following, but we don't recommend that you do that for real just yet.  
+
+```
+cfg <- read_configuration(scientificname = "Mola mola",
+                         version = "v1.00") |>
+  select_obs_and_background() |>  
+  extract_obsbkg_env() |>
+  split_model_data() |>
+  build_workflow() |>
+  build_prediction()
+```
+
+The pipe, `|>`, magically passes the output of one function into the inputs of the next.  In our case we'll be passing that configuration list along - the output of one then to the input of the next.
+
+Not everyone may be happy with how that looks.  For those folks it is weird that the final output, `cfg`, is listed first.  Awkward!
+
+Happily, R has been built to work for both the awkward and cool hipsters out there.  An equivalent way to write the above looks like this...
+
+```
+read_configuration(scientificname = "Mola mola",
+                         version = "v0.01") |>
+  select_obs_and_background() |>  
+  extract_obsbkg_env() |>
+  split_model_data() |>
+  build_workflow() |>
+  build_prediction() -> cfg
+```
+
+Awkward tolerant folks have to admit the logic in a world where we read from left-to-right that have the assignment of `cfg` at the end makes a great deal of sense. We'll continue to use the awkward version, but, really, whatever floats your boat!  
+
+# Fetching data with a configuration
+
+Presumably, you have explored [OBIS](https://obis.org/), and you are ready to fetch data.  It's easy! You'll first need to create the a confguration as shown above for `Mola mola`
+
+```{r fetch}
+cfg = fetch_observations(cfg)
+```
+
+Look in you data directory and you will see that there is now an `obis` directory, with a "Mola_mola.gpkg" file that contains the observations. Of course, the name will be for your species.
+
+```
+~/data
+├── Mola_mola
+├── brickman
+├── buoys
+├── coastline
+├── config
+└── obis
+    └── Mola_mola.gpkg
+```
+
+It is important to consider that you may end up with many "Mola mola" versions, but they will each reach back to this one file for the raw observational data. Other species will have their own files.

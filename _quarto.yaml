@@ -5,11 +5,12 @@ project:
   render:
     - index.qmd
     - C00_coding.qmd
-    - C01_observations.qmd
-    - C02_background.qmd
-    - C03_covariates.qmd
-    - C04_models.qmd
-    - C05_prediction.qmd
+    - C01_configuration.qmd
+    - C02_observations.qmd
+    - C03_background.qmd
+    - C04_covariates.qmd
+    - C05_models.qmd
+    - C06_prediction.qmd
     - about.qmd
 execute: 
   cache: false
@@ -27,16 +28,18 @@ website:
         href: index.qmd
       - text: Coding
         href: C00_coding.qmd
+      - text: Configuration
+        href: C01_configuration.qmd
       - text: Observations
-        href: C01_observations.qmd
+        href: C02_observations.qmd
       - text: Background
-        href: C02_background.qmd
+        href: C03_background.qmd
       - text: Covariates
-        href: C03_covariates.qmd
+        href: C04_covariates.qmd
       - text: Models
-        href: C04_models.qmd
+        href: C05_models.qmd
       - text: Prediction
-        href: C05_prediction.qmd
+        href: C06_prediction.qmd
       - text: About
         href: about.qmd
     tools:
@@ -54,6 +57,5 @@ format:
     css: styles.css
     toc: true
     number-sections: true
-
 editor: source
 

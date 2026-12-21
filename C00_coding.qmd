@@ -100,22 +100,22 @@ text(st_geometry(buoys), labels = buoys$id, cex = 0.7, adj = c(1,-0.1))
 
 Often spatial data comes in grids, like regular arrays of pixels.  These are great for all sorts of data like satellite images, bathymetry maps and environmental modeling data.  We'll be working with environmental modeling data which we call "Brickman data".  You can learn more about [Brickman data in the wiki](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman).  We'll be glossing over the details here, but there's lots of detail in the wiki.
 
-We'll read in the database that tracks 82 Brickman data files, and then immediately filter out the rows that define the "PRESENT" scenario (where present means 1982–2013) and monthly climatology models.
+We'll read in the database that tracks 82 Brickman environmental data files, and then immediately filter out the rows that define the "PRESENT" scenario (where present means 1982–2013) and monthly climatology models.
 
-```{r brickman_database}
-db = brickman_database() |>
-  filter(scenario == "PRESENT", interval == "mon") # note the double '==', it's comparative
+```{r env_database}
+db = env_database() |>
+  filter(scenario == "PRESENT", interval == "mon") # note the double '==', it's comparative!
 db
 ```
 
 If you are wondering about filtering a table, be sure to [check out the wiki on tabular data](https://github.com/BigelowLab/ColbyForecasting/wiki/tables) to get started.
 
-You might be wondering what that `|>` is doing. It is called a **pipe**, and it delivers the output of one function to the next function as the first parameter (aka argument). For example, `brickman_database()` produces a table, that table is immediately passed into `filter()` to choose rows that match our criteria.   
+You might be wondering what that `|>` is doing. It is called a **pipe**, and it delivers the output of one function to the next function as the first parameter (aka argument). For example, `env_database()` produces a table, that table is immediately passed into `filter()` to choose rows that match our criteria.   
 
-Now that we have the database listing just the records we want, we pass it to the `read_brickman()` function.
+Now that we have the database listing just the records we want, we pass it to the `read_env()` function.
 
 ```{r read_brickman}
-current = read_brickman(db)
+current = read_env(db)
 current
 ```
 This loads quite a complex set of arrays, but they have spatial information attached in the `dimensions` section.  The `x` and `y` dimensions represent longitude and latitude respectively.  The 3rd dimension, `month`, is time based.  
@@ -156,12 +156,3 @@ add_coast_and_buoys = function(){
 # each subplot is made
 plot(current['SST'], hook = add_coast_and_buoys)
 ```
-
-# Coding Assignment
-::: {.callout-note appearance="simple"}
-Use the menu option `File > New File > R Script` to create a blank file. Save the file (even though it is empty) in the "assignment" directory as "assignment_script_1.R".  Use this file to build a script that meets the following challenge.  Note that the existing file, "assignment_script_0.R" is already there as an example.
-
-Use the [Brickman tutorial](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman) to extract data from the location of Buoy M01 for RCP4.5 2055. Make a plot of `SST` (y-axis) as a function of `month` (x-axis).  Here's one possible outcome.
-
-![Buoy M01, RCP4.5 2055](images/buoy_M01_RCP45_2055.png)
-:::
