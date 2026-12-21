@@ -15,15 +15,15 @@ source("~/ColbyForecasting/setup.R")
 Args = argparser::arg_parser("Run a species-version through model building and prediction",
                              name = "run_version.R", 
                              hide.opts = TRUE) |>
-  add_argument("--scientificname",
+  argparser::add_argument("--scientificname",
                help = "the species",
                default = "Mola mola",
                type = "character") |>  
-  add_argument("--version",
+  argparser::add_argument("--version",
                help = "the version",
                default = 'v1.00',
                type = "character") |>
-  parse_args()
+  argparser::parse_args()
 
 cfg = try(read_config(scientificname = Args$scientificname,
                   version = Args$version))

@@ -1,5 +1,7 @@
 build_prediction = function(cfg,
-                            what = "RCP85-2075-mon"){
+                            what = c("PRESENT-PRESENT-mon",
+                                     "RCP85-2055-mon",
+                                     "RCP85-2075-mon")){
   #' Build a prediction raster set
   #' 
   #' @param cfg configuration list
@@ -9,55 +11,111 @@ build_prediction = function(cfg,
   # read in the fits
   if (cfg$verbose) log_info("reading workflows")
   wflow = read_workflow(cfg)
-  s = strsplit(what, "-", fixed = TRUE)[[1]]
+  ss = strsplit(what, "-", fixed = TRUE)
   
   if (cfg$verbose) log_info("reading covariate data")
-  db = env_database() |>
-    dplyr::filter(.data$scenario == toupper(s[1]),
-                  .data$year == toupper(s[2]),
-                  .data$interval == tolower(s[3]),
-                  .data$var %in% cfg$covariates$names)
-  ix = c("month", "depth") %in% cfg$covariates$names 
-  if (any(ix)){
-    add = c("month", "depth")[ix]
-  } else {
-    add = NULL
-  }
+  DB = env_database()
   
-  env = read_env(db, add = add, log_me = cfg$covariates$log_me)
-  
-  filename = version_path(cfg, "data",
-                          sprintf("prediction_%s.Rds", what))
   if (cfg$verbose) log_info("building and saving predictions")
-  pp = predict_stars(wflow, env)
-  #names(pp) <- strsplit(names(pp), "_", fixed = TRUE) |>
-  #  sapply("[[", 2)
-  pp = write_prediction(pp, cfg, what = what)
   
-  if (cfg$verbose) log_info("mapping predictions")
-  
-  obs = read_obsbkg(cfg) |>
-    dplyr::filter(class == "presence") |>
-    dplyr::mutate(month = factor_month(.data$month))
+  plot_one = function(s, db = DB){
+    wh = paste(s, collapse = "-")
+    if (cfg$verbose) log_info("predicting %s", wh)
+    db =  db |>
+      dplyr::filter(.data$scenario == toupper(s[1]),
+                    .data$year == toupper(s[2]),
+                    .data$interval == tolower(s[3]),
+                    .data$var %in% cfg$covariates$names)
+    ix = c("month", "depth") %in% cfg$covariates$names 
+    if (any(ix)){
+      add = c("month", "depth")[ix]
+    } else {
+      add = NULL
+    }
     
-  for (nm in names(pp)){
-    gg = plot_prediction(pp[nm],
-                         title = sprintf("%s %s %s",
-                                         cfg$scientificname,
-                                         cfg$version,
-                                         nm),
-                         points = obs) 
-    filename = version_path(cfg, "images",
-                            sprintf("prediction_%s_%s.png", 
-                                    what, nm)) 
-    ggsave(filename, plot = gg,
-           width = 8, height = 8)
+    env = read_env(db, add = add, log_me = cfg$covariates$log_me)
+    
+    filename = version_path(cfg, "data",
+                            sprintf("prediction_%s.Rds", wh))
+    
+    pp = predict_stars(wflow, env)
+    #names(pp) <- strsplit(names(pp), "_", fixed = TRUE) |>
+    #  sapply("[[", 2)
+    pp = write_prediction(pp, cfg, what = wh)
+    
+    
+    
+    obs = read_obsbkg(cfg) |>
+      dplyr::filter(class == "presence") |>
+      dplyr::mutate(month = factor_month(.data$month))
+      
+    for (nm in names(pp)){
+      gg = plot_prediction(pp[nm],
+                           title = sprintf("%s %s %s",
+                                           cfg$scientificname,
+                                           cfg$version,
+                                           nm),
+                           points = obs) 
+      filename = version_path(cfg, "images",
+                              sprintf("prediction_%s_%s.png", 
+                                      wh, nm)) 
+      ggsave(filename, plot = gg,
+             width = 8, height = 8)
+    }
+    pp
   }
+  
+  
+  pp = lapply(ss, plot_one, db = DB)
   
  invisible(cfg)
 }
 
 
+build_difference = function(cfg,
+                            what = c("PRESENT-PRESENT-mon",
+                                     "RCP85-2055-mon",
+                                     "RCP85-2075-mon")){
+  #' Build a prediction raster set
+  #' 
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return the input configuration list
+  #' 
+  if (cfg$verbose) log_info("reading predictions")
+  pp = sapply(what, function(w) read_prediction(cfg, what = w), simplify = FALSE)
+  
+  dd = lapply(seq(from = 2, to = length(pp)),
+       function(i){
+         if (cfg$verbose) log_info("differencing and saving: %s",
+                                   sprintf("%s %s %s less %s",
+                                           cfg$scientificname, 
+                                           cfg$version,
+                                           what[i], 
+                                           what[1]))
+         d = pp[[i]] - pp[[1]]
+         for (nm in names(d)){
+           
+           gg = plot_prediction_difference(d[nm],
+                                           title = sprintf("%s %s %s less %s",
+                                                           cfg$scientificname, 
+                                                           cfg$version,
+                                                           what[i], 
+                                                           what[1]))
+           ofile = version_path(cfg, 
+                                "images",
+                                sprintf("difference_%s_%s_%s.png",
+                                        what[i], 
+                                        what[1],
+                                        nm))
+           ggsave(ofile, plot = gg,
+                          width = 8, height = 8)
+           d
+         }
+       })
+  
+  invisible(cfg) 
+}
 
 predict_table = function(wflow, newdata, type = "prob", threshold = 0.5, ...){
   
@@ -179,6 +237,45 @@ threshold_prediction = function(x, threshold = 0.5){
                                        exclude = NULL)))
 }
 
+
+
+write_prediction = function(x, cfg, what = "unknown"){
+  
+  #' Save a prediction to file
+  #' 
+  #' @param x stars object with one or more time layers
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return the input object x invisibly (also suitable for piping)
+  
+  stopifnot(inherits(x, "stars"))
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  saveRDS(x, filename)
+  invisible(x)
+}
+
+
+read_prediction = function(cfg, what = c("PRESENT-PRESENT-mon",
+                                         "RCP85-2055-mon",
+                                         "RCP85-2075-mon",
+                                         "RCP45-2055-mon",
+                                         "RCP45-2075-mon")[1]){
+  #' Read a prediction to file
+  #' 
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return stars object of predictions
+  #' 
+  filename = version_path(cfg, "data",
+                          sprintf("prediction_%s.Rds", what))
+  if (!file.exists(filename)) stop("file not found: ", filename)
+  readRDS(filename)
+}
+
+
+
+
 plot_prediction = function(x, 
                            colors = c("magma",
                                       "inferno",
@@ -218,7 +315,7 @@ plot_prediction = function(x,
                          shape = "+",
                          color = "light blue")
     }
-      gg = gg + ggplot2::facet_wrap(~month)
+    gg = gg + ggplot2::facet_wrap(~month)
   } else {
     cols = c(absence = "black", presence = "orange", land = "grey50")           
     gg = ggplot2::ggplot() +
@@ -231,7 +328,7 @@ plot_prediction = function(x,
                          color = "light blue")
     }
     gg = gg + ggplot2::facet_wrap(~month)
-      ggplot2::facet_wrap(~month)
+    ggplot2::facet_wrap(~month)
   }
   
   gg = gg + 
@@ -249,32 +346,88 @@ plot_prediction = function(x,
   gg
 }
 
-write_prediction = function(x, cfg, what = "unknown"){
+
+difference_prediction = function(cfg,
+                                 what1 = "PRESENT-PRESENT-mon",
+                                 what2 = "RCP85-2075-mon"){
+  one = read_prediction(cfg, what1)
+  two = read_prediction(cfg, what2)
+  three = two - one
   
-  #' Save a prediction to file
-  #' 
-  #' @param x stars object with one or more time layers
-  #' @param cfg configuration list
-  #' @param what chr, the scenario-year-interval combo
-  #' @return the input object x invisibly (also suitable for piping)
+  gg = plot_prediction_difference(three,
+    title = sprintf("%s %s: %s %s",
+                    cfg$scientific_name, cfg$version, what1, what2) )
   
-  stopifnot(inherits(x, "stars"))
-  filename = version_path(cfg, "data",
-                          sprintf("prediction_%s.Rds", what))
-  saveRDS(x, filename)
-  invisible(x)
+  filename = version_path(cfg, "images",
+                          sprintf("difference_%s_%s.png", 
+                                  what1, what2)) 
+  ggsave(filename, plot = gg,
+         width = 8, height = 8)
+  
 }
 
-
-read_prediction = function(cfg, what = "RCP85-2075-mon"){
-  #' Read a prediction to file
+plot_prediction_difference = function(x, 
+                                      colors = "Blue-Red",
+                                      coast = read_coastline(),
+                                      coast_color = "orange",
+                                      title = "Prediction Difference Map",
+                                      points = NULL){
+  
+  #' Plot a single stars attribute (variable) over many months
   #' 
-  #' @param cfg configuration list
-  #' @param what chr, the scenario-year-interval combo
-  #' @return stars object of predictions
-  #' 
-  filename = version_path(cfg, "data",
-                          sprintf("prediction_%s.Rds", what))
-  if (!file.exists(filename)) stop("file not found: ", filename)
-  readRDS(filename)
+  #' @param x stars object with one or more months along the 'month' dimension
+  #' @param colors str the name of the color table to use.  See 
+  #'  details here https://colorspace.r-forge.r-project.org/reference/scale_colour_continuous_diverging.html
+  #'  This is ignored is the data type is not numeric.
+  #' @param coast sf coast line or NULL to skip
+  #' @param coast_color str, the color to use for the coast line
+  #' @param title str the title to apply to the plot
+  #' @return a ggplot2 object
+  
+  
+  if (inherits(x[[1]][1], "numeric")){
+    rng = range(x[[1]], na.rm = TRUE)
+    rng = max(abs(rng)) * sign(rng)
+    
+    gg = ggplot2::ggplot() +
+      stars::geom_stars(data = x[1]) + 
+      colorspace::scale_fill_continuous_diverging(palette = colors,
+                                                  limits = rng) +
+      labs(fill = "Diff")
+    
+    if (!is.null(points)){
+      gg = gg + 
+        ggplot2::geom_sf(data = points,
+                         shape = "+",
+                         color = "light blue")
+    }
+    gg = gg + ggplot2::facet_wrap(~month)
+  } else {
+    cols = c(absence = "black", presence = "orange", land = "grey50")           
+    gg = ggplot2::ggplot() +
+      stars::geom_stars(data = x[1]) + 
+      ggplot2::scale_fill_manual(values = cols, na.value = "grey50") 
+    if (!is.null(points)){
+      gg = gg + 
+        ggplot2::geom_sf(data = points,
+                         shape = "+", 
+                         color = "light blue")
+    }
+    gg = gg + ggplot2::facet_wrap(~month)
+    ggplot2::facet_wrap(~month)
+  }
+  
+  gg = gg + 
+    ggplot2::labs(x = "Longitude", y = "Latitude",
+                  title = title) 
+  
+  if (!is.null(coast)) {
+    gg = gg + 
+      ggplot2::geom_sf(data = sf::st_geometry(coast), 
+                       color = coast_color)
+  } else {
+    gg = gg + 
+      ggplot2::coord_sf(crs = sf::st_crs(x))
+  }
+  gg
 }

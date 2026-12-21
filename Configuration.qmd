@@ -1,0 +1,11 @@
+---
+title: "Configuration"
+format: html
+---
+
+# Configuration lists
+
+Coding as a language has given birth to a lot of new words (tuples, namespace, regex), and has borrowed existing words and possibly mangled their original meanings. That's a natural outcome for any living language which must grow and evolve or stagnate and wither. One important name that seems to be used widely across the coding realm is "object". The meaning of object varies slightly among coding languages; in some it is strictly defined and in others it is a little more vague. But more experienced coders will know an object when they see one.  The novice coder can be forgiven for just calling objects "thingies". Objects are just a thing that the coder can do things with. Sorry, it's to be clearer than that. 
+
+The [R progamming language](https://cran.r-project.org/web/packages/evolved/vignettes/intro_R.html) is no exception when it comes to objects. Objects in R can be a number, a variable, a vector, a matrix, an array, a table or a function among pretty much anything else. One particular object is a [list]  (https://www.geeksforgeeks.org/r-language/r-lists/).  Think of a list as a container where you can keep items in a particular order, and the items within may or may not have a unique name.
+

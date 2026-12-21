@@ -2,6 +2,8 @@
 #' packages are installed locally then they are simply loaded. If they are 
 #' not installed then they are installed first and then loaded.
 
+FORCE_INSTALL = FALSE
+
 # Here we list the packages by name, CRAN is easier than GITHUB
 packages = list(
   CRAN = c("bundle", "butcher", "dplyr", "effectplots", "ggokabeito", 
@@ -9,7 +11,7 @@ packages = list(
            "readr", "remotes", "rlang", "rnaturalearth", "robis", "sf", 
            "spatialsample", "stars", "tidyr", "tidysdm", "usethis", 
            "workflowsets", "yaml", "fpp3", "tidymodels", "bonsai",
-           "argparser"),
+           "argparser", "colorspace"),
   GITHUB = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
     maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),
@@ -20,17 +22,32 @@ packages = list(
 # And here we check for prior installations and install locally as needed
 installed = installed.packages() |> rownames()
 if ("CRAN" %in% names(packages)){
-  ix = packages$CRAN %in% installed
-  for (package in packages$CRAN[!ix]) {
-    install.packages(package)
+  if (FORCE_INSTALL){
+    for (package in packages$CRAN) {
+      install.packages(package)
+    }
+  } else {
+    ix = packages$CRAN %in% installed
+    for (package in packages$CRAN[!ix]) {
+      install.packages(package)
+    }
   }
+  
 }
 
 if ("GITHUB" %in% names(packages)){
-ix = names(packages$GITHUB) %in% installed
-  for(package in names(packages$GITHUB)[!ix]) {
-    remotes::install_github(getElement(packages$GITHUB[[package]], "repos"),
-                            ref = getElement(packages$GITHUB[[package]], "ref"))
+    
+  if (FORCE_INSTALL){
+    for(package in names(packages$GITHUB)) {
+      remotes::install_github(getElement(packages$GITHUB[[package]], "repos"),
+                              ref = getElement(packages$GITHUB[[package]], "ref"))
+    }
+  } else {
+    ix = names(packages$GITHUB) %in% installed
+    for(package in names(packages$GITHUB)[!ix]) {
+      remotes::install_github(getElement(packages$GITHUB[[package]], "repos"),
+                              ref = getElement(packages$GITHUB[[package]], "ref"))
+    }
   }
 }
 

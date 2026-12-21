@@ -11,7 +11,7 @@ build_workflow = function(cfg){
   cv_tr_data = read_cv_training_data(cfg)
   if (cfg$verbose) log_info("training and tuning models - often a slow step")
   wflowset <- wflow |>
-    workflow_map("tune_grid",
+    workflow_map(fn = "tune_grid",
                 resamples = cv_tr_data, 
                 grid = cfg$tune_grid$grid,
                 metrics = metrics, 
@@ -22,7 +22,7 @@ build_workflow = function(cfg){
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "images") |>
     make_path()
   ofile = file.path(path, "plot_wflow_metrics.png")
-  ggplot2::ggsave(ofile, plot = gg, width = 8, height = 8)
+  ggplot2::ggsave(ofile, plot = gg, width = 10, height = 8)
 
   if (cfg$verbose) log_info("selecting best model parameters based upon metrics")
  
@@ -62,10 +62,6 @@ build_workflow = function(cfg){
   ggplot2::ggsave(ofile, plot = gg, width = 8, height = 8)
   
   if (cfg$verbose) log_info("saving partial dependence images (one for each model)")
-  Names = c("default_glm" = "GLM", 
-            "default_rf" = "Random Forest", 
-            "default_btree" = "Boosted Tree", 
-            "default_maxent" = "MaxEnt" )
   model_fits = model_fits |>
     dplyr::rowwise() |>
     dplyr::group_walk(
@@ -81,7 +77,7 @@ build_workflow = function(cfg){
         if (!inherits(gg, "try-error")){
           ofile = version_path(cfg, 
                                "images", 
-                               sprintf("plot_var_imp_%s_%s_%s.png",
+                               sprintf("plot_pdp_%s_%s_%s.png",
                                        scientific_name(cfg$scientificname),
                                        cfg$version,
                                        row$wflow_id))

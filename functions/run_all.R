@@ -3,13 +3,18 @@ run_all = function(cfg){
   #' 
   #' @param cfg configuration list
   #' @return the input list (invisibly)
+  
+  if (cfg$verbose) log_info("run_all %s %s", cfg$scientificname, cfg$version)
+  
   cfg |>
     select_obs_and_background() |>  
     extract_obsbkg_env() |>
     split_model_data() |>
     build_workflow() |>
-    build_prediction() |>
-    invisible()
+    build_prediction() 
+    
+  
+  invisible(cfg)
 }
 
 

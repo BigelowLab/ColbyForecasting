@@ -97,7 +97,7 @@ map_observations = function(cfg,
   gg = gg + 
     ggplot2::geom_sf(data = coast, color = "orange") 
 
-  size = 3
+  size = 0.3
   alpha = 0.1
   int = tolower(interval[1])
   

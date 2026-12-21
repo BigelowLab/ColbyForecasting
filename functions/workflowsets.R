@@ -203,17 +203,18 @@ model_fit_pdp = function(x,
   thisdata =  x$splits[[1]] |>
     rsample::training() |>
     sf::st_drop_geometry() |>
-    dplyr::select(dplyr::all_of(cfg$covariates$names))
+    dplyr::select(dplyr::any_of(cfg$covariates$names))
     #dplyr::select(-class) #|>
     #sf::st_drop_geometry()
   if (model_fit_spec(x) == "boost_tree"){
     thisdata = as.matrix(thisdata)
   }
-  pd = partial_dependence(
+  which_pred = if (wid == "rf") 1 else NULL
+  pd = effectplots::partial_dependence(
          object = workflows::extract_fit_engine(x$.workflow[[1]]), 
          v = model_fit_varnames(x), 
          data = thisdata,
-         which_pred = "presence",
+         which_pred = which_pred,
          prob = TRUE) 
   plot(pd, ...)
 }

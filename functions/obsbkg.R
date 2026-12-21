@@ -90,32 +90,45 @@ basic_obs_and_background_selection = function(cfg,
   opath = make_path(opath)
   obs = read_observations(cfg)
   mask = read_mask()
+  #n_per_month = dplyr::count(sf::st_drop_geometry(obs), month) |> 
+  #  dplyr::pull(n) |>
+  #  mean(na.rm = TRUE)
+  
+  if (cfg$thinning$thin_by_cell){
+    obs = sapply(month.abb,
+                         function(mon){ 
+                           tidysdm::thin_by_cell(obs |> dplyr::filter(month == mon), mask)
+                         }, simplify = FALSE) |>
+      dplyr::bind_rows() 
+  }
+  
+  if (cfg$thinning$thin_by_dist){
+    obs = sapply(month.abb,
+                 function(mon){ 
+                   tidysdm::thin_by_dist(obs |> dplyr::filter(month == mon), 
+                                         dist_min = cfg$thinning$distance)
+                 }, simplify = FALSE) |>
+      dplyr::bind_rows() 
+  }
+  
+  # make a plot
+  if (cfg$thinning$thin_by_dist || cfg$thinning$thin_by_dist){
+    map_observations(cfg, x = obs, interval = "month", extra_name = "thinned_obs")
+  }
   n_per_month = dplyr::count(sf::st_drop_geometry(obs), month) |> 
     dplyr::pull(n) |>
     mean(na.rm = TRUE)
   
-  thinned_obs = sapply(month.abb,
-                       function(mon){ 
-                         tidysdm::thin_by_cell(obs |> dplyr::filter(month == mon), mask)
-                       }, simplify = FALSE) |>
-    dplyr::bind_rows() 
-  
-  # make a plot
-  map_observations(cfg, x = thinned_obs, interval = "month", extra_name = "thinned_obs")
-  
-  n_thinned_per_month = dplyr::count(sf::st_drop_geometry(thinned_obs), month) |> 
-    dplyr::pull(n) |>
-    mean(na.rm = TRUE)
-  
   bias_map = rasterize_point_density(obs, mask)
- 
+  #bias_map_thinned = rasterize_point_density(thinned_obs, mask)
+  
   obsbkg = sapply(month.abb,
                   function(mon){ 
-                    sample_background(thinned_obs |> filter(month == mon), # <- just this month
+                    tidysdm::sample_background(obs |> filter(month == mon), # <- just this month
                                       bias_map,
                                       method = "bias",  # <-- it needs to know it's a bias map
                                       return_pres = TRUE, # <-- give me the obs back, too
-                                      n = n_thinned_per_month) |>   # <-- how many points
+                                      n = n_per_month) |>   # <-- how many points
                       mutate(month = mon, .before = 1)
                   }, simplify = FALSE) |>
     bind_rows() |>

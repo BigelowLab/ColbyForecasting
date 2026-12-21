@@ -37,7 +37,8 @@ cfg_template = function(species = "mola",
                         verbose = TRUE,
                         bbox = colby_bbox(form = "vector"),
                         models = c("glm", "rf", "xgboost", "lightgbm", "maxent"),
-                        sampling = c("basic", "spatial")[2]){
+                        initial = c("basic", "spatial")[1],
+                        fold = c("basic", "spatial")[2]){
   
   #' Create a template configuration
   #' 
@@ -48,10 +49,9 @@ cfg_template = function(species = "mola",
   #' @param verbose logical, if TRUE then output helpful messages
   #' @param bbox num, 4 element bounding box (xmin, ymin, xmax, ymax)
   #' @param models chr, one or more models to retain
-  #' @param sampling chr, one sampling style - either "basic" or "spatial"
+  #' @param initial chr, one sampling style - either "basic" or "spatial"
+  #' @param fold chr, once cross-fold sampling style - either "basic" or "spatial"
   #' @return configuration list
-  
-  
   
   cfg = yaml::read_yaml(data_path("config", "template.yaml"))
   
@@ -64,12 +64,15 @@ cfg_template = function(species = "mola",
   # models?
   cfg$model = cfg$model[models]
   
-  # sampling?
-  if (tolower(sampling[1]) == "spatial"){
+  # initial split?
+  if (tolower(initial[1]) == "spatial"){
     cfg$premodel$initial$initial_split = NULL
-    cfg$premodel$folds$vfold_cv = NULL
   } else {
     cfg$premodel$initial$spatial_initial_split = NULL
+  }
+  if (tolower(fold[1]) == "spatial"){
+    cfg$premodel$folds$vfold_cv = NULL
+  } else {
     cfg$premodel$folds$spatial_block_cv = NULL
   }
   
@@ -106,10 +109,12 @@ write_configuration = function(cfg){
   
   filename = file.path(path, "config.yaml")
   ok = yaml::write_yaml(cfg, filename)
-  cfg
+  cfg |>
+    invisible()
 }
 
 write_config = function(...){
   #' @rdname read_configuration
-  write_configuration(...)
+  write_configuration(...) |>
+    invisible()
 }

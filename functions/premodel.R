@@ -21,7 +21,7 @@ split_model_data = function(cfg,
                                              strategy = spatial_block_cv)
   } else {
     splinit = rsample::initial_split(data = x,
-                                     prop = cfg$premodel$initial[[init_strategy]]$prop,
+                                     prop = 1 - cfg$premodel$initial[[init_strategy]]$prop,
                                      strata = class)
   }
   
@@ -42,16 +42,16 @@ split_model_data = function(cfg,
   fold_strategy = names(cfg$premodel$folds)
 
   if (fold_strategy == "spatial_block_cv"){
-    gcs = grid_cellsize(tr_data)
+    gcs = grid_cellsize(tr_data, n = cfg$premodel$folds[[fold_strategy]]$ngrid)
     go = grid_offset(tr_data) + cfg$premodel$folds[[fold_strategy]]$offset
     cv_tr_data <- spatialsample::spatial_block_cv(tr_data,
-                                                  v = cfg$premodel$folds[[fold_strategy]]$v,     
+                                                  v = cfg$premodel$folds[[fold_strategy]]$nfolds,     
                                                   cellsize = gcs,
                                                   offset = go)
   } else {
     cv_tr_data = rsample::vfold_cv(tr_data,
-                                   v = cfg$premodel$folds[[fold_strategy]]$v,
-                                   strata = "class")
+                                   v = cfg$premodel$folds[[fold_strategy]]$nfolds,
+                                   strata = cfg$premodel$folds[[fold_strategy]]$strata)
   }
   
  
@@ -164,7 +164,7 @@ map_cv_training_data = function(x, cfg, save_file = FALSE){
     
     
   } else {
-    gg = autoplot(cv_tr_data) +
+    gg = autoplot(x) +
       ggplot2::geom_sf(data = coast, color = "orange") + 
       ggplot2::labs(title = sprintf("%s %s", cfg$scientificname, cfg$version))
   }
