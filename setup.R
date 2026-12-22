@@ -16,7 +16,7 @@ packages = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
     maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),
     ColbyForecastingDocs = c(repos = "BigelowLab/ColbyForecastingDocs", ref = "main"),
-    compressr = c(repos = "BigelowLab/compressr", ref = "main"))
+    compressr = c(repos = "BigelowLab/compressr", ref = "master"))
 )
 
 # And here we check for prior installations and install locally as needed
