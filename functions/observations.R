@@ -184,7 +184,7 @@ mola_filter = function(x,
                     .data$basisOfRecord != "materialSample",
                     !is.na(.data$eventDate), 
                     .data$year >= minimum_year[1],
-                    !ia.na(.data$individualCount))
+                    !is.na(.data$individualCount))
   
   mask = read_mask()
   hitormiss = extract_env(mask, x)

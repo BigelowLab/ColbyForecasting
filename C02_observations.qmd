@@ -217,25 +217,78 @@ dropped_records
 
 So, we dropped `{r} dropped_records` records which is about `{r} sprintf("%0.1f%%", dropped_records/dim_start[1] * 100)` of the raw OBIS data.  Is it worth all that to drop just 4% of the data?  **Yes!**  Models are like all things computer... if you put garbage in you should expect to get garbage back out.
 
-# Recap
 
-We have explored a data set, in particular for *Mola mola*; your species may present you with unique challenges. Our goal is to winnow the original data set down to just the most reliable observations for modeling.  
+# Automation
 
-# Coding Assignment
+We have functions that will make some of the plots you have seen.  These will both make the plot on screen as well as automatically save a copy in your `~/data/species/version/images` directory.
 
-We went through many steps to filter out records that won't help use model.  We'll need that filtered data many-many-many times in the days ahead.  Wouldn't it be nice if we could sweep all of those filtering steps into a single function, call it `read_observations()`, that simple took care of it all for us?  Yes - that would be really nice!
+```{r explore}
+map_observations(cfg, interval = "month")       # -> data/<species>/<version>/<images>/map_month.png
+map_observations(cfg, interval = "year")        # -> data/<species>/<version>/<images>/map_year.png
+histogram_observations(cfg, interval = "year")  # -> data/<species>/<version>/<images>/histogram_year.png
+histogram_observations(cfg, interval = "month") # -> data/<species>/<version>/<images>/histogram_month.png
+```
 
-Open the "observations.R" file you'll find in the "functions" directory. We have started it for you. Edit the function so that it appropriately filters your species data set by adding optional arguments (like `minimum_year` has been added).  And then adding the code steps needed to implement that filter.
 
-Not every filter needs user input.  For instance, `eventDate` can't be `NA`, and all points must fall within the area covered by the Brickman data. So you can automatically add those filters without any user options. 
+# Customize data filtering
 
-On the other hand, filtering by `basisOfRecord` or `individualCount` might need more flexibility, especially if you might switch to other species.  
-
-Speaking of which, we provided `scientificname` with a default value - we chose "Mola mola" because we are a bit lazy.  If you are feeling lazy, you can change the default to your own species.
-
-As you build your function, pause every so often and run the following to test things out.
+For each species you decide to study, you'll be reading the observations in and selectively filtering out records that are not complete, or have poor quality.  As a convenience, we have established a mechanism for you to automatically filter your species the way you want.  If you look in the configuration list (or the file), you'll see there is an element called `obs_filter_fun` which is short for "observation filtering function". 
 
 ```
-source("setup.R")
-obs = read_observations()
+species: mola
+scientificname: Mola mola
+version: v1.00
+notes: none
+verbose: yes
+bbox:
+  xmin: -74.9
+  xmax: -65.0
+  ymin: 38.8
+  ymax: 46.0
+obs_filter_fun: mola_filter       # <-  customize this line
 ```
+
+We pass the raw observations to the function identified by this element - in the case, `mola_filter()` which was customized for `Mola mola`.  You can use this function, or you can make a copy of it and make changes to that copy.  You may have noticed above that we called `read_observations()` and explicitly said `filter_fun = NULL`.  That meant we did not autimatically trim down the dataset, which spot on when you are first exploring the data.  But once you know what you have (and what you want), it is prefectly reasonable to automatically filter the observations.  
+
+Let's take a close look at `mola_filter()` (see below).  It's pretty simple with four simple filtering steps followed by one slightly more complicated step.
+
++ 1. accept any record where `basisOfRecord` does not match "materialSample"
+
++ 2. accept any where the `date` is not NA
+
++ 3. accept any record where `date` is greater than (or equal to) a minimum
+
++ 4. accept any record where `individualCount` is not NA
+
+
+The fifth filter step attempts to accept any record that falls within the domain of our Brickman environmental data.  
+
+
+```
+mola_filter = function(x,
+                        minimum_year = 1970){
+  #' Provide basic filtering for a observation dataset for Mola mola
+  #' 
+  #' You can use this as a template for your own filtering function.
+  #' 
+  #' @param x data frame (possibly spatial), table of observations
+  #' @param minimum_year num, threshold for year
+  #' @return data frame possibly filtered
+  
+  x = dplyr::filter(x, 
+                    .data$basisOfRecord != "materialSample",
+                    !is.na(.data$eventDate), 
+                    .data$year >= minimum_year[1],
+                    !ia.na(.data$individualCount))
+  
+  mask = read_mask()
+  hitormiss = extract_env(mask, x)
+  x = dplyr::filter(x,
+                    hitormiss$value == 1)
+  
+  return(x)
+}
+```
+
+
+You can chose to use this for your species, or you can come up with your own for each species.  You can create and save your own filtering function in the same `functions/observations.R` file, or you can create you own file in `functions`. Anytime you run `source(setup.R)` your function will become available. The user has full control!
