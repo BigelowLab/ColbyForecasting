@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Observations – Colby Forecasting</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./C03_background.html" rel="next">
+<link href="./C01_configuration.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./C02_observations.html">Observations</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Colby Forecasting</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting/issues">
+            Report a bug or ask a question
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting/wiki">
+            Wiki
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C00_coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coding</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C01_configuration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Configuration</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C02_observations.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Observations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C03_background.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Background</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C04_covariates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Covariates</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C05_models.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C06_prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#obtaining-observational-data" id="toc-obtaining-observational-data" class="nav-link active" data-scroll-target="#obtaining-observational-data"><span class="header-section-number">1</span> Obtaining observational data</a></li>
+  <li><a href="#what-we-need" id="toc-what-we-need" class="nav-link" data-scroll-target="#what-we-need"><span class="header-section-number">2</span> What we need</a></li>
+  <li><a href="#tour-of-your-data" id="toc-tour-of-your-data" class="nav-link" data-scroll-target="#tour-of-your-data"><span class="header-section-number">3</span> Tour of your data</a></li>
+  <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup"><span class="header-section-number">4</span> Setup</a></li>
+  <li><a href="#observations" id="toc-observations" class="nav-link" data-scroll-target="#observations"><span class="header-section-number">5</span> Observations</a>
+  <ul class="collapse">
+  <li><a href="#basisofrecord" id="toc-basisofrecord" class="nav-link" data-scroll-target="#basisofrecord"><span class="header-section-number">5.1</span> basisOfRecord</a></li>
+  <li><a href="#eventdate" id="toc-eventdate" class="nav-link" data-scroll-target="#eventdate"><span class="header-section-number">5.2</span> <code>eventDate</code></a></li>
+  <li><a href="#individualcount" id="toc-individualcount" class="nav-link" data-scroll-target="#individualcount"><span class="header-section-number">5.3</span> <code>individualCount</code></a></li>
+  <li><a href="#year" id="toc-year" class="nav-link" data-scroll-target="#year"><span class="header-section-number">5.4</span> <code>year</code></a></li>
+  <li><a href="#month" id="toc-month" class="nav-link" data-scroll-target="#month"><span class="header-section-number">5.5</span> <code>month</code></a></li>
+  <li><a href="#geometry" id="toc-geometry" class="nav-link" data-scroll-target="#geometry"><span class="header-section-number">5.6</span> <code>geometry</code></a></li>
+  </ul></li>
+  <li><a href="#automation" id="toc-automation" class="nav-link" data-scroll-target="#automation"><span class="header-section-number">6</span> Automation</a></li>
+  <li><a href="#customize-data-filtering" id="toc-customize-data-filtering" class="nav-link" data-scroll-target="#customize-data-filtering"><span class="header-section-number">7</span> Customize data filtering</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Observations</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="obtaining-observational-data" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Obtaining observational data</h1>
+<p>Follow this <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Obis">wiki page</a> on obtaining data from <a href="https://obis.org/">OBIS</a>. Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic. Just what constitutes “sufficient” is probably subject to some debate, but a couple of hundred as a minumum will be helpful for learning. One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year. It isn’t that those species are not worthy of study, but they may make the learning process harder.</p>
+<p>You should feel free to get the data for a couple of different species, if one becomes a headache with our given resources, then you can switch easily to another.</p>
+</section>
+<section id="what-we-need" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> What we need</h1>
+<p>We need a dataset that covers the same area and time period that <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman">Brickman’s environmental data</a> covers. We need to have some confidence that the observations are of living creatures in their natural habitat. <a href="https://obis.org/">OBIS</a> serves a curated data set, but that doesn’t mean it doesn’t have errors and it certainly doesn’t mean it is properly vetted for our purposes. What follows is a tour through your data with a series of pauses to look at different variables in your data set. At some of these pauses, we may decide to drop some records which will make the data set shrink in size.</p>
+</section>
+<section id="tour-of-your-data" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Tour of your data</h1>
+<p>It is <strong>SO IMPORTANT</strong> to have a really good handle on your data. To get that handle you have to explore it. There is a branch of data science devoted to data exploration called <a href="https://r4ds.had.co.nz/exploratory-data-analysis.html">Exploratory Data Analysis</a>. We’ll explore your data here, but we assume that you have reviewed and tried your hand with the examples in the wiki for <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/tables">tabular data</a>, <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Obis">observations</a>, the <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Coastlines">coastlines</a> and the <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman">Brickman data</a>. Even if you have walked through these tutorials you may find yourself stumped and stymied. That’s all part of the learning process - just keep moving, inquiring and trying.</p>
+</section>
+<section id="setup" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Setup</h1>
+<p>As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu <code>File &gt; Recent Projects</code>. Then source <code>setup.R</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"setup.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>devmode:  /mnt/ecocast/projects/ColbyForecasting/ColbyForecasting </code></pre>
+</div>
+</div>
+</section>
+<section id="observations" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Observations</h1>
+<p>We assume that you have already fetched data from OBIS for one ore more species. If you haven’t see the <a href="C01_configuration">Configuration tutorial</a>.</p>
+<p>First read in the configuration you want. Next is to read in the observations you have already downloaded for that species.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_config</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> <span class="fu">read_observations</span>(cfg, <span class="at">filter_fun =</span> <span class="cn">NULL</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>obs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Simple feature collection with 13861 features and 8 fields
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: -74.70772 ymin: 38.8 xmax: -65.00391 ymax: 45.18831
+Geodetic CRS:  WGS 84
+# A tibble: 13,861 × 9
+   id     basisOfRecord eventDate   year month eventTime individualCount absence
+ * &lt;chr&gt;  &lt;chr&gt;         &lt;date&gt;     &lt;dbl&gt; &lt;fct&gt; &lt;chr&gt;               &lt;dbl&gt; &lt;lgl&gt;  
+ 1 00026… HumanObserva… 1980-06-06  1980 Jun   10:10:00                1 FALSE  
+ 2 0002d… HumanObserva… 2016-06-28  2016 Jun   13:45:41                1 FALSE  
+ 3 00086… HumanObserva… 2017-11-28  2017 Nov   13:28:26                1 FALSE  
+ 4 00093… HumanObserva… 2004-06-23  2004 Jun   16:27:57Z               7 FALSE  
+ 5 00150… HumanObserva… 2004-06-24  2004 Jun   14:47:07                1 FALSE  
+ 6 00185… HumanObserva… 2007-08-22  2007 Aug   16:01:42                1 FALSE  
+ 7 001d4… HumanObserva… 2005-07-23  2005 Jul   &lt;NA&gt;                    1 FALSE  
+ 8 0022f… HumanObserva… 1980-05-23  1980 May   09:35:00                1 FALSE  
+ 9 00262… HumanObserva… 2015-06-27  2015 Jun   14:01:19Z               1 FALSE  
+10 002e1… HumanObserva… 2002-06-16  2002 Jun   16:29:23Z               1 FALSE  
+# ℹ 13,851 more rows
+# ℹ 1 more variable: geom &lt;POINT [°]&gt;</code></pre>
+</div>
+</div>
+<p>The print out of the table only shows the first 10 rows (so your screen doesn’t get filled up), and it tells you how many records you have. A simple way to keep track of the number of records is to use the <code>dim()</code> functions which returns the number of rows and number of columns. I’m going to save the output so we can compare after all of the filtering.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>dim_start <span class="ot">=</span> <span class="fu">dim</span>(obs)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>dim_start</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 13861     9</code></pre>
+</div>
+</div>
+<section id="basisofrecord" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="basisofrecord"><span class="header-section-number">5.1</span> basisOfRecord</h2>
+<p>Next we should examine the <code>basisOfRecord</code> variable to get an understanding of how these observations were made.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>obs <span class="sc">|&gt;</span> <span class="fu">count</span>(basisOfRecord)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Simple feature collection with 5 features and 2 fields
+Geometry type: GEOMETRY
+Dimension:     XY
+Bounding box:  xmin: -74.70772 ymin: 38.8 xmax: -65.00391 ymax: 45.18831
+Geodetic CRS:  WGS 84
+# A tibble: 5 × 3
+  basisOfRecord              n                                              geom
+* &lt;chr&gt;                  &lt;int&gt;                                    &lt;GEOMETRY [°]&gt;
+1 HumanObservation       13654 MULTIPOINT ((-65.07 42.68), (-65.067 42.65), (-6…
+2 NomenclaturalChecklist     1                        POINT (-65.80602 44.97985)
+3 Occurrence                 1                          POINT (-65.2852 42.6243)
+4 PreservedSpecimen        170 MULTIPOINT ((-67.05534 45.09908), (-66.35 45.133…
+5 materialSample            35 MULTIPOINT ((-65.7634 42.4219), (-65.41418 42.69…</code></pre>
+</div>
+</div>
+<p>If you are using a different species you may have different values for <code>basisOfRecord</code>. Let’s take a closer look at the complete records for one from each group.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>human <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(basisOfRecord <span class="sc">==</span> <span class="st">"HumanObservation"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/00026c58-b8a1-401c-9a1c-b457cc8ca1db</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>preserved <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(basisOfRecord <span class="sc">==</span> <span class="st">"PreservedSpecimen"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/00768944-d7c2-434e-a18b-5493601e6ffb</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>materialSample <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(basisOfRecord <span class="sc">==</span> <span class="st">"materialSample"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/063b13b0-cd87-49ba-baa5-29461ede5285</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>occurrence <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(basisOfRecord <span class="sc">==</span> <span class="st">"Occurrence"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/7f159a6a-9199-4985-8c99-17b30b04f75f</code></pre>
+</div>
+</div>
+<p>Next let’s think about what our minimum requirements might be in order to build a model. To answer that we need to think about our environmental covariates in the Brickman environmental data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman). That data has dimensions of x (longitude), y (latitude) and month. In order to match observations with that data, our observations must be complete in those three variables. Let’s take a look at a summary of the observations which will indicate the number of elements missing in each variable.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(obs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      id            basisOfRecord        eventDate               year     
+ Length:13861       Length:13861       Min.   :1932-09-15   Min.   :1932  
+ Class :character   Class :character   1st Qu.:2004-10-13   1st Qu.:2004  
+ Mode  :character   Mode  :character   Median :2010-08-31   Median :2010  
+                                       Mean   :2008-06-17   Mean   :2008  
+                                       3rd Qu.:2016-08-31   3rd Qu.:2016  
+                                       Max.   :2026-07-13   Max.   :2026  
+                                       NA's   :7            NA's   :7     
+     month       eventTime         individualCount   absence       
+ Jun    :3813   Length:13861       Min.   :-1.000   Mode :logical  
+ Jul    :3324   Class :character   1st Qu.: 1.000   FALSE:13822    
+ Aug    :3016   Mode  :character   Median : 1.000   TRUE :39       
+ Sep    :1510                      Mean   : 1.097                  
+ May    : 773                      3rd Qu.: 1.000                  
+ (Other):1418                      Max.   :25.000                  
+ NA's   :   7                      NA's   :822                     
+            geom      
+ POINT        :13861  
+ epsg:4326    :    0  
+ +proj=long...:    0  
+                      
+                      
+                      
+                      </code></pre>
+</div>
+</div>
+</section>
+<section id="eventdate" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="eventdate"><span class="header-section-number">5.2</span> <code>eventDate</code></h2>
+<p>For some species there are some rows where <code>eventDate</code> is <code>NA</code>. We need to filter those. The filter function looks for a vector of TRUE/FALSE values - one for each row. In our case, we test the <code>eventDate</code> column to see if it is <code>NA</code>, but then we reverse the TRUE/FALSE logical with the preceding <code>!</code> (pronounded “bang!”). This we retain only the rows where <code>eventDate is not</code>NA`, and then we print the summary again.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(eventDate))</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(obs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      id            basisOfRecord        eventDate               year     
+ Length:13854       Length:13854       Min.   :1932-09-15   Min.   :1932  
+ Class :character   Class :character   1st Qu.:2004-10-13   1st Qu.:2004  
+ Mode  :character   Mode  :character   Median :2010-08-31   Median :2010  
+                                       Mean   :2008-06-17   Mean   :2008  
+                                       3rd Qu.:2016-08-31   3rd Qu.:2016  
+                                       Max.   :2026-07-13   Max.   :2026  
+                                                                          
+     month       eventTime         individualCount   absence       
+ Jun    :3813   Length:13854       Min.   :-1.000   Mode :logical  
+ Jul    :3324   Class :character   1st Qu.: 1.000   FALSE:13815    
+ Aug    :3016   Mode  :character   Median : 1.000   TRUE :39       
+ Sep    :1510                      Mean   : 1.098                  
+ May    : 773                      3rd Qu.: 1.000                  
+ Oct    : 635                      Max.   :25.000                  
+ (Other): 783                      NA's   :819                     
+            geom      
+ POINT        :13854  
+ epsg:4326    :    0  
+ +proj=long...:    0  
+                      
+                      
+                      
+                      </code></pre>
+</div>
+</div>
+</section>
+<section id="individualcount" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="individualcount"><span class="header-section-number">5.3</span> <code>individualCount</code></h2>
+<p>That’s better, but we still have many <code>NA</code> values for <code>individualCount</code>. Let’s look at at least one record of those in detail; filter out one, and browse it.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>obs <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(individualCount)) <span class="sc">|&gt;</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/0070e23c-3741-43a5-9151-a7013f66ff94</code></pre>
+</div>
+</div>
+<p>What you find is, of course, dependent upon the species you have selected and any prior filtering steps you may have taken. Some may find that the observation is of a carcass, or possibly a keyboard entry error. Some might not have any record at all (the browser reports somehting about no records available.) How does one know without investigating each record? It quickly turns into a data quality investigation which can take a lot of time, but may be the most important step you take. In the interest of time for the class, we’ll simply filter those out of our observation dataset.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(individualCount))</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(obs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      id            basisOfRecord        eventDate               year     
+ Length:13035       Length:13035       Min.   :1932-09-15   Min.   :1932  
+ Class :character   Class :character   1st Qu.:2004-06-24   1st Qu.:2004  
+ Mode  :character   Mode  :character   Median :2009-07-11   Median :2009  
+                                       Mean   :2007-11-16   Mean   :2007  
+                                       3rd Qu.:2016-06-16   3rd Qu.:2016  
+                                       Max.   :2025-05-27   Max.   :2025  
+                                                                          
+     month       eventTime         individualCount   absence       
+ Jun    :3773   Length:13035       Min.   :-1.000   Mode :logical  
+ Jul    :3062   Class :character   1st Qu.: 1.000   FALSE:13030    
+ Aug    :2855   Mode  :character   Median : 1.000   TRUE :5        
+ Sep    :1416                      Mean   : 1.098                  
+ May    : 767                      3rd Qu.: 1.000                  
+ Oct    : 535                      Max.   :25.000                  
+ (Other): 627                                                      
+            geom      
+ POINT        :13035  
+ epsg:4326    :    0  
+ +proj=long...:    0  
+                      
+                      
+                      
+                      </code></pre>
+</div>
+</div>
+<p>Well now one has to wonder about a single observation of 25 animals. Let’s check that out.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>obs <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(individualCount <span class="sc">==</span> <span class="dv">25</span>) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">browse_observation</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Please point your browser to the following url: </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>https://api.obis.org/v3/occurrence/cdf4363d-f954-4810-b15f-24334b0e6907</code></pre>
+</div>
+</div>
+<p>OK, that seems like a legitimate source, and it is possible, <em>Mola mola</em> can congregate for feeding, mating and possibly for karaoke parties.</p>
+</section>
+<section id="year" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="year"><span class="header-section-number">5.4</span> <code>year</code></h2>
+<p>We know that the “current” climate scenario for the Brickman model data define “current” as the 1982-2013 window. It’s just an average, and if you have values from 1970 to the current year, you probably are safe to include them. But do your observations fall into those years? Let’s make a plot of the counts per year, with dashed lines shown the Brickman “current” cliamtology period.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> obs,</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> year)) <span class="sc">+</span> </span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span> </span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="dv">1982</span>, <span class="dv">2013</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span> </span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Counts per year"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/plot_year-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Let’s filter that out by rejecting records before 1970. This time, instead of asking for a summary, we’ll print the dimensions (rows, columns) of the table.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">&gt;=</span> <span class="dv">1970</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(obs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 13034     9</code></pre>
+</div>
+</div>
+<p>That’s still a lot of records. Now let’s check out the distribution across the months of the year.</p>
+</section>
+<section id="month" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="month"><span class="header-section-number">5.5</span> <code>month</code></h2>
+<p>We will be making models and predictions for each month of the for the 4 future projection climates. Species and observers do show some seasonality, but it that seasonality so extreme that it might be impossible to model some months because of sparse data? Let’s make a plot of the counts per month.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> obs,</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> month)) <span class="sc">+</span> </span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span> </span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Counts per month"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/plot_month-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Months are scrambled!">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Months are scrambled!
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If your months come out in a scrambled order then “oh, rats!” By default <code>ggplot</code> plots in alpha-numeric order, which scrambles our month order. To fix that we have to convert the <code>month</code> in a factor type while specifying the order of the factors, and we’ll use the <code>mutate()</code> function to help us. You can learn more about factors in this <a href="https://bigelowlab.github.io/tandy-blog/posts/2024-09-30_factor_foo/">blog post</a>. Of course, if you months are in January-December order then you don’t have to wory about it.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb))</span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> obs,</span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> month)) <span class="sc">+</span> </span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span> </span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Counts per month"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/month_ordered-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>That’s better!</p>
+</div>
+</div>
+</div>
+<p>So, it may be the for <em>Mola mola</em> we might not be able to successfully model in the cold winter months. That’s good to keep in mind.</p>
+</section>
+<section id="geometry" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="geometry"><span class="header-section-number">5.6</span> <code>geometry</code></h2>
+<p>Last, but certainly not least, we should consider the possibility that some observations might be on shore. It happens! We already know that some records included fish that were washed up on shore. It’s possible someone mis-keyed the longitude or latitude when entering the values into the database. It’s alos possible that some observations fall just outside the areas where the Brickman data has values. To look for these points, we’ll load the Brickman mask (defines land vs water. Well, really it defines data vs no-data), and use that for further filtering.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>mask <span class="ot">=</span> <span class="fu">read_mask</span>()</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>mask</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>stars object with 2 dimensions and 1 attribute
+attribute(s):
+      Min. 1st Qu. Median Mean 3rd Qu. Max. NA's
+mask     1       1      1    1       1    1 4983
+dimension(s):
+  from  to offset    delta refsys point x/y
+x    1 121 -74.93  0.08226 WGS 84 FALSE [x]
+y    1  89  46.08 -0.08226 WGS 84 FALSE [y]</code></pre>
+</div>
+</div>
+<p>Let’s see what our mask looks like with the observations drizzled on top. Because the mask only has values of 1 (data) or <code>NA</code> (no-data). You’ll note that we only want to plot the locations of the observations, so we strip <code>obs</code> of everyhting except its geometery.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>coast <span class="ot">=</span> <span class="fu">read_coastline</span>()</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span> </span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_stars</span>(<span class="at">data =</span> mask) <span class="sc">+</span> </span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> coast, <span class="at">color =</span> <span class="st">"orange"</span>) <span class="sc">+</span> </span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_sf</span>(<span class="at">data =</span> obs, <span class="at">shape =</span> <span class="st">"+"</span>, <span class="at">color =</span> <span class="st">"light blue"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/plot_mask-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Maybe with proper with squinting we can see some that fall into no-data areas. The sure-fire way to tell is to extract the mask values at the point locations.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>hitOrMiss <span class="ot">=</span> <span class="fu">extract_env</span>(mask, obs)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>hitOrMiss</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 13,034 × 3
+   .id    name  value
+   &lt;chr&gt;  &lt;chr&gt; &lt;dbl&gt;
+ 1 p00001 mask      1
+ 2 p00002 mask      1
+ 3 p00003 mask      1
+ 4 p00004 mask      1
+ 5 p00005 mask      1
+ 6 p00006 mask      1
+ 7 p00007 mask      1
+ 8 p00008 mask      1
+ 9 p00009 mask      1
+10 p00010 mask      1
+# ℹ 13,024 more rows</code></pre>
+</div>
+</div>
+<p>OK, let’s tally the “value” variable.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">count</span>(hitOrMiss, value)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 2
+  value     n
+  &lt;dbl&gt; &lt;int&gt;
+1     1 12999
+2    NA    35</code></pre>
+</div>
+</div>
+<p>Ooooo, a number of records in <code>obs</code> don’t line up with values in the mask (or in any Brickman data). We should filter those out; we’ll do so with a <code>filter()</code>. Note that we are reaching into the <code>hitOrMiss</code> table to access the <code>value</code> column when we use this <code>hitOrMiss$value</code>. Let’s figure out how many records we have dropped with all of this filtering.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>dim_start <span class="ot">=</span> <span class="fu">dim</span>(obs)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> obs <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(hitOrMiss<span class="sc">$</span>value))</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>dim_end <span class="ot">=</span> <span class="fu">dim</span>(obs)</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>dropped_records <span class="ot">=</span> dim_start[<span class="dv">1</span>] <span class="sc">-</span> dim_end[<span class="dv">1</span>]</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>dropped_records</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 35</code></pre>
+</div>
+</div>
+<p>So, we dropped 35 records which is about 0.3% of the raw OBIS data. Is it worth all that to drop just 4% of the data? <strong>Yes!</strong> Models are like all things computer… if you put garbage in you should expect to get garbage back out.</p>
+</section>
+</section>
+<section id="automation" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Automation</h1>
+<p>We have functions that will make some of the plots you have seen. These will both make the plot on screen as well as automatically save a copy in your <code>~/data/species/version/images</code> directory.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">map_observations</span>(cfg, <span class="at">interval =</span> <span class="st">"month"</span>)       <span class="co"># -&gt; data/&lt;species&gt;/&lt;version&gt;/&lt;images&gt;/map_month.png</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/explore-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">map_observations</span>(cfg, <span class="at">interval =</span> <span class="st">"year"</span>)        <span class="co"># -&gt; data/&lt;species&gt;/&lt;version&gt;/&lt;images&gt;/map_year.png</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/explore-2.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">histogram_observations</span>(cfg, <span class="at">interval =</span> <span class="st">"year"</span>)  <span class="co"># -&gt; data/&lt;species&gt;/&lt;version&gt;/&lt;images&gt;/histogram_year.png</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/explore-3.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="fu">histogram_observations</span>(cfg, <span class="at">interval =</span> <span class="st">"month"</span>) <span class="co"># -&gt; data/&lt;species&gt;/&lt;version&gt;/&lt;images&gt;/histogram_month.png</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="C02_observations_files/figure-html/explore-4.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="customize-data-filtering" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Customize data filtering</h1>
+<p>For each species you decide to study, you’ll be reading the observations in and selectively filtering out records that are not complete, or have poor quality. As a convenience, we have established a mechanism for you to automatically filter your species the way you want. If you look in the configuration list (or the file), you’ll see there is an element called <code>obs_filter_fun</code> which is short for “observation filtering function”.</p>
+<pre><code>species: mola
+scientificname: Mola mola
+version: v1.00
+notes: none
+verbose: yes
+bbox:
+  xmin: -74.9
+  xmax: -65.0
+  ymin: 38.8
+  ymax: 46.0
+obs_filter_fun: mola_filter       # &lt;-  customize this line</code></pre>
+<p>We pass the raw observations to the function identified by this element - in the case, <code>mola_filter()</code> which was customized for <code>Mola mola</code>. You can use this function, or you can make a copy of it and make changes to that copy. You may have noticed above that we called <code>read_observations()</code> and explicitly said <code>filter_fun = NULL</code>. That meant we did not autimatically trim down the dataset, which spot on when you are first exploring the data. But once you know what you have (and what you want), it is prefectly reasonable to automatically filter the observations.</p>
+<p>Let’s take a close look at <code>mola_filter()</code> (see below). It’s pretty simple with four simple filtering steps followed by one slightly more complicated step.</p>
+<ul>
+<li><ol type="1">
+<li>accept any record where <code>basisOfRecord</code> does not match “materialSample”</li>
+</ol></li>
+<li><ol start="2" type="1">
+<li>accept any where the <code>date</code> is not NA</li>
+</ol></li>
+<li><ol start="3" type="1">
+<li>accept any record where <code>date</code> is greater than (or equal to) a minimum</li>
+</ol></li>
+<li><ol start="4" type="1">
+<li>accept any record where <code>individualCount</code> is not NA</li>
+</ol></li>
+</ul>
+<p>The fifth filter step attempts to accept any record that falls within the domain of our Brickman environmental data.</p>
+<pre><code>mola_filter = function(x,
+                        minimum_year = 1970){
+  #' Provide basic filtering for a observation dataset for Mola mola
+  #' 
+  #' You can use this as a template for your own filtering function.
+  #' 
+  #' @param x data frame (possibly spatial), table of observations
+  #' @param minimum_year num, threshold for year
+  #' @return data frame possibly filtered
+  
+  x = dplyr::filter(x, 
+                    .data$basisOfRecord != "materialSample",
+                    !is.na(.data$eventDate), 
+                    .data$year &gt;= minimum_year[1],
+                    !ia.na(.data$individualCount))
+  
+  mask = read_mask()
+  hitormiss = extract_env(mask, x)
+  x = dplyr::filter(x,
+                    hitormiss$value == 1)
+  
+  return(x)
+}</code></pre>
+<p>You can chose to use this for your species, or you can come up with your own for each species. You can create and save your own filtering function in the same <code>functions/observations.R</code> file, or you can create you own file in <code>functions</code>. Anytime you run <code>source(setup.R)</code> your function will become available. The user has full control!</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./C01_configuration.html" class="pagination-link" aria-label="Configuration">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Configuration</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./C03_background.html" class="pagination-link" aria-label="Background">
+        <span class="nav-page-text">Background</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Copyright 2025, Bigelow Laboratory for Ocean Science</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
