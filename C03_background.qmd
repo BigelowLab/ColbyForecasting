@@ -9,7 +9,7 @@ Traditional ecological surveys are systematic, for a given species survey data s
 
 ![systematic study](images/quadrat.jpg)
 
-Using an observational data set (like [OBIS](https://obis.org)) we only know where the species is found, which leaves us guessing about where they might not be found. 
+Using an observational data set (like [OBIS](https://obis.org)) we only know where the species is found, which leaves us guessing about where they might not be found. Citizen science is often complied into presence-only sightings. Nobody reports where they didn't see a whale. 
 
 ![citizen](images/citizen.jpg)
 
@@ -43,46 +43,39 @@ We also will need the Brickman mask and the observation data. Note that we are m
 
 OK - load the data we need.
 
-```{r load_obs_mask}
-coast = read_coastline()
-obs = read_observations(scientificname = "Mola mola")
-depth = read_depth(db)
+```{r load_cfg}
+cfg = read_config(scientificname = "Mola mola", version = "v1.00")
 ```
 
-Let's start with a simple plot of the observations per month. We'll make an array of maps with one constructed per month.  We'll use the [ggplot2 plotting system](https://ggplot2.tidyverse.org/) which is a powerful system for layering components of a plot.
+Let's start with a simple plot of the observations per month. We'll make an array of maps with one constructed per month.  We'll use the [ggplot2 plotting system](https://ggplot2.tidyverse.org/) which is a powerful system for layering components of a plot.  Learn more about the function by typing this in the console, `?map_observations`.
 
-We will want to add a notation to each plot showing the number of points that month.  To make that table we use the `count()` function from the [dplyr R package](https://dplyr.tidyverse.org/). We also found the best location to print the count (through trial and error) so we define that, too.
-
-```{r all_observations_count}
-LON0 = -67
-LAT0 = 46
-all_counts = count(st_drop_geometry(obs), month) # counting is faster without spatial baggage
-all_counts
+```{r all_obs}
+obs = read_observations(cfg)
+map_observations(cfg, x = obs, interval = "month", save_file = FALSE)
 ```
 
-Now we can construct the plot.  Note that layering of data, then the coast then the extra text.  Also, we use alpha (aka 'transparency' or 'opacity') blending to make the plotting symbols slightly transparent which reveals overlapping points nicely.  
+Some of those points are densely distributed depending upon the month.  In fact, it may be that we have multiple points in each raster cell in our Brickman environmental data.  We have a functions to help use reduce "thin" the observations so that we have just one observation per cell.
 
-```{r all_observations}
-ggplot() +
-  geom_sf(data = obs, alpha = 0.2, shape = "circle small", size = 1) +
-  geom_sf(data = coast, col = "orange") +
-  geom_text(data = all_counts,
-            mapping = aes(x = LON0, 
-                          y = LAT0, 
-                          label = sprintf("n: %i", .data$n)),
-                          size = 3) + 
-  labs(x = "Longitude", y = "Latitude", title = "All observations") +
-  facet_wrap(~month)
+First, let's a grab a count-by-month of the observations. Note we drop the geometry-spatial info to make this print prettier, but you can leave it in if you want.
+
+```{r all_count}
+all_count = obs |>
+  st_drop_geometry() |>
+  group_by(month) |>
+  count()
+all_count
 ```
-
-Some of those points are densely distributed depending upon the month.  In fact, it may be that we have multiple points in each raster cell in our Brickman data.  We have a function to help use reduce "thin" the observations so that we have just one observation per cell.
 
 ## Thinning observations
 
-Thinning is the process we use to sub-sample observations so that they are more evenly sampled across the spatial domain. We do this to discourage accidental sampling bias. The [tidysdm package]() provides a nice function, `thin_by_cell()`, that "thins" by allowing only one observation per cell in the Brickman data.  We'll iterate through each month
+Thinning is the process we use to sub-sample observations so that they are more evenly sampled across the spatial domain. We do this to discourage accidental sampling bias. The [tidysdm package](https://evolecolgroup.github.io/tidysdm/) provides nice functions, `thin_by_cell()` and `thin_by_distance()`, that "thin" by either allowing only one observation per cell in the Brickman data or by trimming points that are too close together. 
 
-```{r thin_observations}
-thinned_obs = sapply(month.abb,
+### Thin by cell
+We'll iterate through each month using the `mask` to define where the points fall on the grid (we could use any of the covariates as they all have the same grid of cells.)
+
+```{r thin_by_cell_observations}
+mask = read_mask()
+thinned_by_cell_obs = sapply(month.abb,
                function(mon){ 
                  temp_x = obs |> filter(month == mon)
                  if(nrow(temp_x) == 0) return(NULL)
@@ -90,75 +83,125 @@ thinned_obs = sapply(month.abb,
                }, simplify = FALSE) |>
   dplyr::bind_rows() 
 
-# another count
-thinned_counts = count(st_drop_geometry(thinned_obs), month)
-
-ggplot() +
-  geom_sf(data = thinned_obs, 
-          alpha = 0.2, 
-          shape = "circle small", 
-          size = 1) +
-  geom_sf(data = coast, col = "orange") +
-  geom_text(data = thinned_counts,
-            mapping = aes(x = LON0, 
-                          y = LAT0, 
-                          label = sprintf("n: %i", .data$n)),
-                          size = 3) + 
-  labs(x = "Longitude", y = "Latitude", title = "Thinned observations") +
-  facet_wrap(~month)
+map_observations(cfg, x = thinned_by_cell_obs, interval = "month", save_file = FALSE)
 ```
 
-## Weighted sampling
+Let's recount but this time with the thinned-by-cell observations.
 
-We now have thinned the observations to just `r nrow(thinned_obs)` records compared to the original `r nrow(obs)` observations. So that get us to no more than 1 observation to cell.  But do we loose the importance of clustered observations?  Isn't meaningful ecologically that the species is found in clusters?  The answers to those are **yes** and **yes**.
-
-Uh oh, so how do we retain that clustering importance?  The answer is to build a sampling bias map using the original observations that influences where we sample.  Let's build a bias map by counting the number of observations in each cell - we'll use the original observations for the entire year (regardless of month.)
-
-```{r bias_map}
-bias_map = rasterize_point_density(obs, mask) # <-- note the original observations
-
-ggplot() +
-  geom_stars(data = bias_map, aes(fill = count)) +
-  scale_fill_viridis_b(na.value = "transparent") +
-  geom_sf(data = coast, col = "orange") + 
-  labs(x = "Longitude", y = "Latitude", title = "Bias map using all observations")
+```{r thin_by_cell_count}
+thin_by_cell_count = thinned_by_cell_obs |>
+  st_drop_geometry() |>
+  group_by(month) |>
+  count()
+thin_by_cell_count
 ```
-Depending upon your distribution, the clustering may be more or less apparent.  For *Mola mola* it's dominated by a wide even spread with a few "peak" spots.
+
+OK - we certainly have dropped a lot of points, but they are still some months that are quite jammed up with observations. Let's follow up with a thinning by distance step.
+
+### Thin by distance
+
+An additional thinning steps involves computing the distance between every point from every other point. Points that a tightly jammed together get winnowed down. We specify the threshold distance in meters. But what would be an appropriate minimum distance? Let's compute the area of every cell in the mask as a starting point. (Note the neato trick of multiplying the output of `st_area(mask)` by `mask` itself.  They results in the properly masked land.  What's not to love about space time arrays?)
+
+```{r mask_area}
+area = st_area(mask) * mask
+coast = read_coastline()
+ggplot() + 
+  geom_stars(data = area) + 
+  geom_sf(data = coast, color = "orange") + 
+  labs(x = "longitude", y = "latitude", title = "Cell area")
+```
+So the cells get larger as one travels the south, and, obviously, get smaller as one travels north. Let's get a summary of those cell areas. 
+```{r cell-area}
+area
+```
+Let's assume the each cell is roughly a square (they aren't, but close enough for this estimate). Then each side of the cell is `sqrt(area)`. 
+
+```{r side-length}
+side = sqrt(area)
+side
+```
+The median cell edge length is 7945m, which we can round to 8000m, but let's take two times that just so we can see the result on thinning by distance.  We'll iterate over each month again, just as we did when we thinned by cell.
+
+```{r thin_by_dist}
+thinned_by_dist_obs = sapply(month.abb,
+               function(mon){ 
+                 temp_x = thinned_by_cell_obs |> filter(month == mon)
+                 if(nrow(temp_x) == 0) return(NULL)
+                 thin_by_dist(temp_x, 8000 * 2)
+               }, simplify = FALSE) |>
+  dplyr::bind_rows() 
+
+map_observations(cfg, x = thinned_by_dist_obs, interval = "month", save_file = FALSE)
+```
+Ooooh, that is very thinned!  Before we decide if we went too far, let's see what the monthly numbers look like.
+
+```{r thin_by_dist_count}
+thin_by_dist_count = thinned_by_dist_obs |>
+  st_drop_geometry() |>
+  group_by(month) |>
+  count()
+thin_by_dist_count
+```
+
+Well, it certainly winnowed the observations down - too much? not enough?  The proof will be in the model outputs.  
+
+
+## Sample background points
+
+With our thinned observational set in hand, we are ready to sample background points.  This is a good moment to pause and recall what role background points play.  They are **not** absence locations because we have no idea if the species was there but escaped observation.  So what good are they?  The answer is that they are used to characterize the environment within which the species is found. The models try to differentiate the surrounding environment from the preferred settings where the species were spotted. 
+
+:::{.callout-note collapse="true" title="Gendaken experiment"}
+Consider a situation where we use the observation locations as both the presence and the background locations - the same data for both. The software would be hard pressed to differentiate between the two based upon SST or any other covariate. If there is no difference, then the likelihood of prediction will be pretty weak.  
+
+But think about an extreme, observations in the Gulf of Maine and background in some distant locale, say the Caribbean. How might that affect a model?
+
+The sweet spot is somewhere in between - background co-located near the observations but not right on top of them.
+:::
+
+Here we chose how tightly we want the background points to comingle with the observations.  One one hand, if we want the background points to closely mirror the observations then we would *bias* the random selection to be proximal to the observations.  On the other hand, we want a more relaxed approach that simple scatters the background points across the study domain (Gulf of Maine) then we will do a truly random sample (with the bias). Every species observation distribution will guide this choice.
+
+#### But, first, just how many background points?
+
+But how many background points should we get for each month? Should we try balancing by month (see `thin_by_dist_count` above)?  Or try balancing by taking the average for the entire year and using that one value for each month?  
+
+```{r n_background}
+nback_month = thin_by_dist_count$n |>
+  set_names(thin_by_dist_count$month)
+nback_month
+
+nback_year = mean(thin_by_dist_count$n) |>
+  round()
+nback_year = rep(nback_year, 12) |>
+  set_names(month.abb)
+nback_year
+```
+Hmmm. The `r nback_year` in `nback_year`seems like a lot of the sparse months of the winter.  Let's do the monthly counts we have in `nback_month`, but it might be worth exploring that further depending upon your species.
+
 
 ## Randomly sample background points
 
-Now that we have a reasonable set of observation and a sampling bias map, we now need to choose points using those to represent the background.  The `sample_background()` function requires three input arguments: the set of observations, the raster array and the number of points desired.  We can also ask for the presence observations to be returned along with the background points to keep things tidy.  Since we are doing this by month, we'll modify the output by adding a column identifying the month.
+Now that we have a reasonable set of observation (maybe!), we now need to choose points using those to represent the background.  The `sample_background()` function requires three input arguments: the set of observations, the raster array and the number of points desired.  We can also ask for the presence observations to be returned along with the background points to keep things tidy.  Since we are doing this by month, we'll modify the output by adding a column identifying the month.
 
-#### But just how many background points?
+So, here we go.  We shall use the [`sapply` iterator](https://bigelowlab.github.io/handytandy/iterations.html) to step through each month. For each month we'll use the thinned observations. At the end we'll have a list of monthly tables which we'll bind into one giant table, and we'll refresh the month column to be a factor (of monthly groupings of course!)
 
-But how many background points should we get for each month? Should be try balance by month?  Or balance by taking the average for all months.  Let's do the latter, but it might be worth exploring that further.
-
-```{r n_background_per_month}
-nback_avg = mean(all_counts$n) |>
-  round()
-nback_avg
-```
-
-So, here we go.  We shall use the [`sapply` iterator](https://bigelowlab.github.io/handytandy/iterations.html) to step through each month. For each month we'll use the thinned observations and the annual bias map to sample for background. At the end we'll have a list of monthly tables which we'll bind into one giant table, and we'll refresh the month column to be a factor (of monthly groupings of course!)
-
-```{r sample_background}
+```{r random_background}
 obsbkg = sapply(month.abb,
     function(mon){ 
-      temp_x = thinned_obs |> filter(month == mon)
+      temp_x = thinned_by_dist_obs |> filter(month == mon)
       if (nrow(temp_x) == 0) return(NULL)
-      sample_background(temp_x, # <- just this month
-                       bias_map,
-                       method = "bias",  # <-- it needs to know it's a bias map
-                       return_pres = TRUE, # <-- give me the obs back, too
-                       n = nback_avg) |>   # <-- how many points
-        mutate(month = mon, .before = 1)
+      sample_background(temp_x,                     # just this month
+                       mask,                        # non-NA cells define the domain for sampling
+                       method = "random",           # regular random sampling
+                       return_pres = TRUE,          # give me the obs back, too
+                       n = nback_month[[mon]]) |>   # how many points?
+        mutate(month = mon, .before = 1)   # stick month name back in (first column)
     }, simplify = FALSE) |>
-  bind_rows() |>
-  mutate(month = factor(month, levels = month.abb))
+  bind_rows() |>                           # mush the monthlies back into one big table
+  mutate(month = factor(month, levels = month.abb)) 
 obsbkg 
 ```
 
-A quick tally of the class by month confirms that our `nback_avg` of `r nback_avg` points is used consistently every month.
+A quick tally of the class by month confirms that our `nback_month` points is used consistently every month. Of course, we don't have to have it that way.
 
 ```{r nback_avg}
 # drop the spatial baggage to speed the tally
@@ -168,71 +211,80 @@ count(st_drop_geometry(obsbkg), month, class)
 Let's see where these presence/background points fall relative to each other.
 
 ```{r plot_presence_background}
-ggplot() +
-  geom_sf(data = obsbkg, 
-          mapping = aes(col = class),
-          alpha =  0.4, shape = "circle small", size = 1) +
-  geom_sf(data = coast, col = "orange")  + 
-  labs(x = "Longitude", y = "Latitude", title = "All") +   
-  theme_bw() +  # <- make a simple white background
-  scale_fill_okabe_ito() +  # <-- colorblind friendly for N Record
-  facet_wrap(~month)
+map_obsbkg(cfg, x = obsbkg, save_file = FALSE)
+```
+Well, that looks pretty good, but...
 
+## Sample background points with a bias towards observations
+
+While randomly sampling does have an ice eye appeal, is it statistically correct?  Maybe we should force the randomn background samples to be semi-random by forcing them to be closer to known observations? This is called biased sampling.
+
+We can make a bias map using the thinned observations and mask.  The resulting "density" map provides a count-per-cell of observations, which we can use to steer the sampling.
+
+```{r bias_map}
+bias_map = rasterize_point_density(obs, mask)
+ggplot() + 
+  geom_stars(data = bias_map) + 
+  geom_sf(data = coast, color = "orange") + 
+  labs(x = "longitude", y = "latitude", title = "Moll mola observation bias map")
+```
+Gray cell have no data - these are places *Mola mola* has never been observed (in this data set!).  Now we can provide this to `sample_background()` to steer the semi-random sampling.
+
+```{r bias_background}
+obsbkg = sapply(month.abb,
+    function(mon){ 
+      temp_x = thinned_by_dist_obs |> filter(month == mon)
+      if (nrow(temp_x) == 0) return(NULL)
+      sample_background(temp_x,                     # just this month
+                       bias_map,                    # non-NA cells define the domain for sampling
+                       method = "random",           # regular random sampling
+                       return_pres = TRUE,          # give me the obs back, too
+                       n = nback_month[[mon]]) |>   # how many points?
+        mutate(month = mon, .before = 1)   # stick month name back in (first column)
+    }, simplify = FALSE) |>
+  bind_rows() |>                           # mush the monthlies back into one big table
+  mutate(month = factor(month, levels = month.abb)) 
+obsbkg 
+```
+```{r plot_bias_month}
+map_obsbkg(cfg, x = obsbkg, save_file = FALSE)
 ```
 
-These would be the data locations we feed into the model.  So is that reasonable solution? At first glance it seems to be, so we'll choose this background sampling approach; thinning with biased sampling. We can't know if another approach might be better until we actually start modeling.
+If you look at the lower right in a month like September you can see how the biased sampling steers the background point selection. The monthly count selection is still faithful to the observations.
 
-Let's save this.
-
-```{r save_model_input}
-write_model_input(obsbkg, scientificname = "Mola mola")
+```{r bias_monthly count}
+# drop the spatial baggage to speed the tally
+count(st_drop_geometry(obsbkg), month, class)
 ```
 
-Note that there is a function for reading model input files, too. 
+These would be the data locations we feed into the model.  So is that reasonable solution? At first glance it seems to be, so we'll choose this approach: thinning with biased sampling.  We can't know if another approach might be better until we actually start modeling. Happily, you can mix-and-match for a solution that works best for your species.
 
-```{r read_model_input}
-x = read_model_input(scientificname = "Mola mola")
+
+# Customize background selection
+
+You can customize the selection of background points using the configuration list (or the configuration file). In the configuration file you'll see there are two elements: `thinning` and `background_selection`.
+
+```
+thinning:
+  thin_by_cell: yes
+  thin_by_dist: yes
+  distance: 8000
+background_selection:
+  fun: basic_obs_and_background_selection
+  n_per: month
+  bias_map: yes
 ```
 
+And we have a sample function, `select_obs_and_background()` that manages the process for you. You can call it like this...
+
+```{r do_it}
+cfg = select_obs_and_background(cfg)
+```
+
+If your configuration is complete it will perform all of the different types of steps we have examined on this page.
 
 # Recap
 
-We have prepared what we call "model inputs", in particular for *Mola mola*, by thinning observations and selecting background points.  There are lots of other approaches to creating the model input, but for the sake of learning we'll stick with this approach.  We developed a function that will produce our model inputs for a given month, and saved them to disk.
-
-# Coding Assignment
-
-::: {.callout-note appearance="simple"}
-Use the menu option File > New File > R Script to create a blank file. Save the file (even though it is empty) in the “assignment” directory as “assignment_script_2.R”. Use this file to build a script that meets the following challenge. Note that the existing file, “assignment_script_0.R” is already there as an example.
-
-For each month select at random one presence and one background point (so, that will be 2 x 12 = 24 points!) from your model input data.  Then select three (3) variables in the Brickman present monthly data set, and build a single table that has the three variables for the 24 points.  This is **very similar** to the [C00 coding chapter homework](https://bigelowlab.github.io/ColbyForecasting/C00_coding.html#coding-assignment).
-
-Hint!  Check out [iterating over grouped tables](https://bigelowlab.github.io/handytandy/iterations.html#groups-in-a-table) and the [`slice_sample` function](https://dplyr.tidyverse.org/reference/slice.html). 
-
-Here's what our table looks like for the *Mola mola* species.  
-
-```
-Simple feature collection with 24 features and 7 fields
-Geometry type: POINT
-Dimension:     XY
-Bounding box:  xmin: -72.99962 ymin: 39.07928 xmax: -65.51362 ymax: 43.89779
-Geodetic CRS:  WGS 84
-# A tibble: 24 × 8
-   month class                      geom point  depth   SSS   SST  Tbtm
- * <fct> <fct>               <POINT [°]> <chr>  <dbl> <dbl> <dbl> <dbl>
- 1 Jan   presence   (-72.05151 39.07928) p1    2116.   33.3 10.9   3.72
- 2 Jan   background (-67.48795 40.36045) p2     789.   31.7  6.65  4.67
- 3 Feb   presence   (-72.00363 39.67702) p1     231.   31.9  5.73  8.64
- 4 Feb   background (-69.79134 40.60724) p2      60.4  31.2  3.58  3.89
- 5 Mar   presence       (-72.056 39.205) p1    1362.   32.4  6.98  4.13
- 6 Mar   background (-67.73474 42.66383) p2     194.   30.9  1.88  7.58
- 7 Apr   presence      (-72.263 39.4379) p1     386.   31.7  7.08  6.44
- 8 Apr   background  (-72.8351 39.20875) p2     102.   31.5  6.74 10.3 
- 9 May   presence          (-66.3 41.25) p1     281.   31.2  8.03  7.12
-10 May   background (-71.43661 39.62007) p2    1867.   31.9 11.4   3.78
-# ℹ 14 more rows
-# ℹ Use `print(n = ...)` to see more rows
-```
-
-:::
+We have learned about two ways thinning observations so that we can move toward a balanced distribution through the months. We also learned about how we can choose random sampling of background points or use a emi-random biased sampling method.  We also considered how many background points to select each month (a standard that is the same for all months or a per-month number).  You can mix and match these using the automated function `select_obs_and_background()`.
 
 

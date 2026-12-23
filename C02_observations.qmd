@@ -3,6 +3,10 @@ title: "Observations"
 format: html
 ---
 
+> 
+Observation is like a muscle. It grows stronger with use and atrophies without use. Exercise your observation muscle and you will become a more powerful decoder of the world around you.
+> ~ Joe Navarro 
+
 # Obtaining observational data
 
 Follow this [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Obis) on obtaining data from [OBIS](https://obis.org/).  Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic.  Just what constitutes "sufficient" is probably subject to some debate, but a couple of hundred as a minimum will be helpful for learning.  One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year.  It isn't that those species are not worthy of study, but they may make the learning process harder.
@@ -292,3 +296,8 @@ mola_filter = function(x,
 
 
 You can chose to use this for your species, or you can come up with your own for each species.  You can create and save your own filtering function in the same `functions/observations.R` file, or you can create you own file in `functions`. Anytime you run `source(setup.R)` your function will become available. The user has full control!
+
+
+# Recap
+
+In this section we have explored the distribution of species observations in both time and space (nerd out!). We also have explored decisions about which observations are worth moving foreward into the forecasting pipeline and which we should leave behind. We discussed a generic (well, generic for *Mola mola*) function can be used to filter observations, or that you can create your own functions (one for each species). The user is royalty! 

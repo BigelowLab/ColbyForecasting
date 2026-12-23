@@ -45,7 +45,7 @@ extract_obsbkg_env = function(cfg,
 
 
 select_obs_and_background = function(cfg,
-                             obsbkg_function = cfg$point_selection_fun,
+                             obsbkg_function = cfg$point_selection$fun,
                              extra_name = NULL,
                              ...){
  
@@ -62,6 +62,8 @@ select_obs_and_background = function(cfg,
   #'   output filename
   #' @param ... other arguments for `obsbkg_function`
   #' @return the input configuration list invisibly
+  
+  if (is.null(obsbkg_function)) obsbkg_function = 'basic_obs_and_background_selection'
   fun = get(obsbkg_function)
   
   if (cfg$verbose) log_info("selecting with %s()", obsbkg_function)
@@ -90,10 +92,9 @@ basic_obs_and_background_selection = function(cfg,
   opath = make_path(opath)
   obs = read_observations(cfg)
   mask = read_mask()
-  #n_per_month = dplyr::count(sf::st_drop_geometry(obs), month) |> 
-  #  dplyr::pull(n) |>
-  #  mean(na.rm = TRUE)
-  
+
+  # this step ensures that an element is TRUE or FALSE, but if NULL then make it FALSE
+  if (is.null(cfg$thinning$thin_by_cell))  cfg$thinning$thin_by_cell = FALSE
   if (cfg$thinning$thin_by_cell){
     obs = sapply(month.abb,
                          function(mon){ 
@@ -101,7 +102,7 @@ basic_obs_and_background_selection = function(cfg,
                          }, simplify = FALSE) |>
       dplyr::bind_rows() 
   }
-  
+  if(is.null(cfg$thinning$thin_by_dist)) cfg$thinning$thin_by_dist = FALSE
   if (cfg$thinning$thin_by_dist){
     obs = sapply(month.abb,
                  function(mon){ 
@@ -112,23 +113,41 @@ basic_obs_and_background_selection = function(cfg,
   }
   
   # make a plot
-  if (cfg$thinning$thin_by_dist || cfg$thinning$thin_by_dist){
+  if (cfg$thinning$thin_by_cell || cfg$thinning$thin_by_dist){
     map_observations(cfg, x = obs, interval = "month", extra_name = "thinned_obs")
   }
-  n_per_month = dplyr::count(sf::st_drop_geometry(obs), month) |> 
-    dplyr::pull(n) |>
-    mean(na.rm = TRUE)
   
-  bias_map = rasterize_point_density(obs, mask)
-  #bias_map_thinned = rasterize_point_density(thinned_obs, mask)
+  #chose how many to select per month - standard for the year or by month?
+  n_per_month = dplyr::count(sf::st_drop_geometry(obs), month)
+  if (is.null(cfg$point_selection$n_per)) cfg$point_selection$n_per = "year"
+  n_per = if(cfg$point_selection$n_per == "month"){
+    n_per_month |> 
+      dplyr::pull(n) |>
+      rlang::set_names(n_per_month$month)
+  } else {
+    m = n_per_month |> 
+      dplyr::pull(n) |>
+      mean(na.rm = TRUE)
+    rep(m, 12) |>
+      rlang::set_names(n_per_month$month)
+  }
+  
+  if (is.null(cfg$thinning$bias_map))  cfg$thinning$bias_map = FALSE
+  if(cfg$thinning$bias_map){
+    sample_map = rasterize_point_density(obs, mask)
+    sample_method = "bias"
+  } else {
+    sample_map = mask
+    sample_method = "random"
+  }
   
   obsbkg = sapply(month.abb,
                   function(mon){ 
                     tidysdm::sample_background(obs |> filter(month == mon), # <- just this month
-                                      bias_map,
-                                      method = "bias",  # <-- it needs to know it's a bias map
+                                      sample_map,
+                                      method = sample_method,  # <-- it needs to know it's a bias map
                                       return_pres = TRUE, # <-- give me the obs back, too
-                                      n = n_per_month) |>   # <-- how many points
+                                      n = n_per[[mon]]) |>   # <-- how many points
                       mutate(month = mon, .before = 1)
                   }, simplify = FALSE) |>
     bind_rows() |>

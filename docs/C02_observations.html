@@ -242,6 +242,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#automation" id="toc-automation" class="nav-link" data-scroll-target="#automation"><span class="header-section-number">6</span> Automation</a></li>
   <li><a href="#customize-data-filtering" id="toc-customize-data-filtering" class="nav-link" data-scroll-target="#customize-data-filtering"><span class="header-section-number">7</span> Customize data filtering</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">8</span> Recap</a></li>
   </ul>
 </nav>
     </div>
@@ -267,6 +268,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<blockquote class="blockquote">
+<dl>
+<dt>Observation is like a muscle. It grows stronger with use and atrophies without use. Exercise your observation muscle and you will become a more powerful decoder of the world around you.</dt>
+<dd>
+Joe Navarro
+</dd>
+</dl>
+</blockquote>
 <section id="obtaining-observational-data" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Obtaining observational data</h1>
 <p>Follow this <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Obis">wiki page</a> on obtaining data from <a href="https://obis.org/">OBIS</a>. Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic. Just what constitutes “sufficient” is probably subject to some debate, but a couple of hundred as a minimum will be helpful for learning. One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year. It isn’t that those species are not worthy of study, but they may make the learning process harder.</p>
@@ -772,6 +781,10 @@ obs_filter_fun: mola_filter       # &lt;-  customize this line</code></pre>
   return(x)
 }</code></pre>
 <p>You can chose to use this for your species, or you can come up with your own for each species. You can create and save your own filtering function in the same <code>functions/observations.R</code> file, or you can create you own file in <code>functions</code>. Anytime you run <code>source(setup.R)</code> your function will become available. The user has full control!</p>
+</section>
+<section id="recap" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Recap</h1>
+<p>In this section we have explored the distribution of species observations in both time and space (nerd out!). We also have explored decisions about which observations are worth moving foreward into the forecasting pipeline and which we should leave behind. We discussed a generic (well, generic for <em>Mola mola</em>) function can be used to filter observations, or that you can create your own functions (one for each species). The user is royalty!</p>
 
 
 </section>
