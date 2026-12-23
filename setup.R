@@ -14,7 +14,7 @@ packages = list(
            "argparser", "colorspace"),
   GITHUB = list(
     vip = c(repos = "bgreenwell/vip", ref = "main"),
-    maxnet = c(repos = "BigelowLab/maxnet", ref = "main"),
+    maxnet = c(repos = "BigelowLab/maxnet", ref = "master"),
     ColbyForecastingDocs = c(repos = "BigelowLab/ColbyForecastingDocs", ref = "main"),
     compressr = c(repos = "BigelowLab/compressr", ref = "master"))
 )
