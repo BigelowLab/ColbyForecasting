@@ -269,12 +269,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="obtaining-observational-data" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Obtaining observational data</h1>
-<p>Follow this <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Obis">wiki page</a> on obtaining data from <a href="https://obis.org/">OBIS</a>. Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic. Just what constitutes “sufficient” is probably subject to some debate, but a couple of hundred as a minumum will be helpful for learning. One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year. It isn’t that those species are not worthy of study, but they may make the learning process harder.</p>
+<p>Follow this <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Obis">wiki page</a> on obtaining data from <a href="https://obis.org/">OBIS</a>. Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic. Just what constitutes “sufficient” is probably subject to some debate, but a couple of hundred as a minimum will be helpful for learning. One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year. It isn’t that those species are not worthy of study, but they may make the learning process harder.</p>
 <p>You should feel free to get the data for a couple of different species, if one becomes a headache with our given resources, then you can switch easily to another.</p>
 </section>
 <section id="what-we-need" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> What we need</h1>
-<p>We need a dataset that covers the same area and time period that <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman">Brickman’s environmental data</a> covers. We need to have some confidence that the observations are of living creatures in their natural habitat. <a href="https://obis.org/">OBIS</a> serves a curated data set, but that doesn’t mean it doesn’t have errors and it certainly doesn’t mean it is properly vetted for our purposes. What follows is a tour through your data with a series of pauses to look at different variables in your data set. At some of these pauses, we may decide to drop some records which will make the data set shrink in size.</p>
+<p>We need a data set that covers the same area and time period that <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman">Brickman’s environmental data</a> covers. We need to have some confidence that the observations are of living creatures in their natural habitat. <a href="https://obis.org/">OBIS</a> serves a curated data set, but that doesn’t mean it doesn’t have errors and it certainly doesn’t mean it is properly vetted for our purposes. What follows is a tour through your data with a series of pauses to look at different variables in your data set. At some of these pauses, we may decide to drop some records which will make the data set shrink in size.</p>
 </section>
 <section id="tour-of-your-data" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Tour of your data</h1>
@@ -293,7 +293,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="observations" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Observations</h1>
 <p>We assume that you have already fetched data from OBIS for one ore more species. If you haven’t see the <a href="C01_configuration">Configuration tutorial</a>.</p>
-<p>First read in the configuration you want. Next is to read in the observations you have already downloaded for that species.</p>
+<p>First read in the configuration you want. Next is to read in the observations you have already downloaded for that species. Note the use of the <code>filter_fun = NULL</code> argument. Later we’ll drop the use of that, but for now we are telling the function to simply read in the raw data without filtering the records.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_config</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>obs <span class="ot">=</span> <span class="fu">read_observations</span>(cfg, <span class="at">filter_fun =</span> <span class="cn">NULL</span>)</span>
@@ -331,7 +331,7 @@ Geodetic CRS:  WGS 84
 </div>
 <section id="basisofrecord" class="level2" data-number="5.1">
 <h2 data-number="5.1" class="anchored" data-anchor-id="basisofrecord"><span class="header-section-number">5.1</span> basisOfRecord</h2>
-<p>Next we should examine the <code>basisOfRecord</code> variable to get an understanding of how these observations were made.</p>
+<p>Next we should examine the <code>basisOfRecord</code> variable to get an understanding of how these observations were made. Use the <code>count()</code> function to quickly tally the records.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>obs <span class="sc">|&gt;</span> <span class="fu">count</span>(basisOfRecord)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -731,7 +731,7 @@ bbox:
   ymin: 38.8
   ymax: 46.0
 obs_filter_fun: mola_filter       # &lt;-  customize this line</code></pre>
-<p>We pass the raw observations to the function identified by this element - in the case, <code>mola_filter()</code> which was customized for <code>Mola mola</code>. You can use this function, or you can make a copy of it and make changes to that copy. You may have noticed above that we called <code>read_observations()</code> and explicitly said <code>filter_fun = NULL</code>. That meant we did not autimatically trim down the dataset, which spot on when you are first exploring the data. But once you know what you have (and what you want), it is prefectly reasonable to automatically filter the observations.</p>
+<p>We pass the raw observations to the function identified by this element - in the case, <code>mola_filter()</code> which was customized for <code>Mola mola</code>. You can use this function, or you can make a copy of it and make changes to that copy. You may have noticed above that we called <code>read_observations()</code> and explicitly said <code>filter_fun = NULL</code>. That meant we did not automatically trim down the data set, which spot on when you are first exploring the data. But once you know what you have (and what you want), it is perfectly reasonable to automatically filter the observations.</p>
 <p>Let’s take a close look at <code>mola_filter()</code> (see below). It’s pretty simple with four simple filtering steps followed by one slightly more complicated step.</p>
 <ul>
 <li><ol type="1">

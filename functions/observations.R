@@ -169,7 +169,6 @@ read_observations = function(cfg,
   return(x)
 }
 
-
 mola_filter = function(x,
                         minimum_year = 1970){
   #' Provide basic filtering for a observation dataset for Mola mola

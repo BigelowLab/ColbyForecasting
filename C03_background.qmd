@@ -5,7 +5,15 @@ format: html
 
 > No choice is the wrong choice as long as you make a choice. The only wrong choice is choosing not to make one. ~ [Jake Abel](https://en.wikipedia.org/wiki/Jack_Abel)
 
-Traditional ecological surveys are systematic, for a given species survey data sets tell us where the species is found and where it is absent.  Using an observational data set (like [OBIS](https://obis.org)) we only know where the species is found, which leaves us guessing about where they might not be found. This difference is what distinguishes a *presence-absence* data set from a *presence-only* data set, and this difference guides the modeling process.
+Traditional ecological surveys are systematic, for a given species survey data sets tell us where the species is found and where it is absent. Think of quadrat studies, where every thing in a bounded area is sampled - which will indicate definitive absences for things not found.  
+
+![systematic study](images/quadrat.jpg)
+
+Using an observational data set (like [OBIS](https://obis.org)) we only know where the species is found, which leaves us guessing about where they might not be found. 
+
+![citizen](images/citizen.jpg)
+
+This difference is what distinguishes a *presence-absence* data set from a *presence-only* data set, and this difference guides the modeling process.
 
 When we model species distributions we are trying to define the environments where we should expect to find a species as well as the environments we would not expect to find a species. With OBIS data we have in hand the locations of observations, and we can extract the environmental data at those locations.  To characterize the unoccupied environments we are going to have to sample what is called "background" (aka "background points" and "pseudo-absences".)
 
@@ -38,9 +46,7 @@ OK - load the data we need.
 ```{r load_obs_mask}
 coast = read_coastline()
 obs = read_observations(scientificname = "Mola mola")
-db = brickman_database() |>
-  filter(scenario == "STATIC", var == "mask")
-mask = read_brickman(db)
+depth = read_depth(db)
 ```
 
 Let's start with a simple plot of the observations per month. We'll make an array of maps with one constructed per month.  We'll use the [ggplot2 plotting system](https://ggplot2.tidyverse.org/) which is a powerful system for layering components of a plot.

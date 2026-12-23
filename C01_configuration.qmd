@@ -84,7 +84,7 @@ Awkward tolerant folks have to admit the logic in a world where we read from lef
 
 # Fetching data with a configuration
 
-Presumably, you have explored [OBIS](https://obis.org/), and you are ready to fetch data.  It's easy! You'll first need to create the a confguration as shown above for `Mola mola`
+Presumably you have explored [OBIS](https://obis.org/), and you are ready to fetch data.  It's easy! You'll first need to create the a configuration as shown above for `Mola mola`
 
 ```{r fetch}
 cfg = fetch_observations(cfg)

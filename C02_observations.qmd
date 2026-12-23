@@ -5,13 +5,13 @@ format: html
 
 # Obtaining observational data
 
-Follow this [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Obis) on obtaining data from [OBIS](https://obis.org/).  Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic.  Just what constitutes "sufficient" is probably subject to some debate, but a couple of hundred as a minumum will be helpful for learning.  One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year.  It isn't that those species are not worthy of study, but they may make the learning process harder.
+Follow this [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Obis) on obtaining data from [OBIS](https://obis.org/).  Keep in mind that you will probably want a species with sufficient number of records in the northwest Atlantic.  Just what constitutes "sufficient" is probably subject to some debate, but a couple of hundred as a minimum will be helpful for learning.  One thing that might help is to be on alert species that are only congregate in one area such as right along the shoreline or only appear in a few months of the year.  It isn't that those species are not worthy of study, but they may make the learning process harder.
 
 You should feel free to get the data for a couple of different species, if one becomes a headache with our given resources, then you can switch easily to another.
 
 # What we need
 
-We need a dataset that covers the same area and time period that [Brickman's environmental data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman) covers.  We need to have some confidence that the observations are of living creatures in their natural habitat. [OBIS](https://obis.org/) serves a curated data set, but that doesn't mean it doesn't have errors and it certainly doesn't mean it is properly vetted for our purposes.  What follows is a tour through your data with a series of pauses to look at different variables in your data set.  At some of these pauses, we may decide to drop some records which will make the data set shrink in size. 
+We need a data set that covers the same area and time period that [Brickman's environmental data](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman) covers.  We need to have some confidence that the observations are of living creatures in their natural habitat. [OBIS](https://obis.org/) serves a curated data set, but that doesn't mean it doesn't have errors and it certainly doesn't mean it is properly vetted for our purposes.  What follows is a tour through your data with a series of pauses to look at different variables in your data set.  At some of these pauses, we may decide to drop some records which will make the data set shrink in size. 
 
 
 # Tour of your data
@@ -31,7 +31,7 @@ source("setup.R")
 
 We assume that you have already fetched data from OBIS for one ore more species.  If you haven't see the [Configuration tutorial](C01_configuration).
 
-First read in the configuration you want. Next is to read in the observations you have already downloaded for that species.
+First read in the configuration you want. Next is to read in the observations you have already downloaded for that species. Note the use of the `filter_fun = NULL` argument.  Later we'll drop the use of that, but for now we are telling the function to simply read in the raw data without filtering the records.
 
 ```{r read_obs}
 cfg = read_config(scientificname = "Mola mola", version = "v1.00")
@@ -48,7 +48,7 @@ dim_start
 
 ## basisOfRecord
 
-Next we should examine the `basisOfRecord` variable to get an understanding of how these observations were made.
+Next we should examine the `basisOfRecord` variable to get an understanding of how these observations were made.  Use the `count()` function to quickly tally the records.
 
 ```{r basisOfRecord}
 obs |> count(basisOfRecord)
@@ -248,7 +248,7 @@ bbox:
 obs_filter_fun: mola_filter       # <-  customize this line
 ```
 
-We pass the raw observations to the function identified by this element - in the case, `mola_filter()` which was customized for `Mola mola`.  You can use this function, or you can make a copy of it and make changes to that copy.  You may have noticed above that we called `read_observations()` and explicitly said `filter_fun = NULL`.  That meant we did not autimatically trim down the dataset, which spot on when you are first exploring the data.  But once you know what you have (and what you want), it is prefectly reasonable to automatically filter the observations.  
+We pass the raw observations to the function identified by this element - in the case, `mola_filter()` which was customized for `Mola mola`.  You can use this function, or you can make a copy of it and make changes to that copy.  You may have noticed above that we called `read_observations()` and explicitly said `filter_fun = NULL`.  That meant we did not automatically trim down the data set, which spot on when you are first exploring the data.  But once you know what you have (and what you want), it is perfectly reasonable to automatically filter the observations.  
 
 Let's take a close look at `mola_filter()` (see below).  It's pretty simple with four simple filtering steps followed by one slightly more complicated step.
 
