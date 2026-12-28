@@ -19,7 +19,7 @@ phone:
 
 - Nick Record: 207-315-2567 x316
 
-Meeting times: Mon, Tues and Thurs 1:00-4:00 pm
+Meeting times: Tues, Wed, Thurs 12:00-3:00 pm
 
 Virtual (zoom) office hours by appointment - just contact [Ben
 Tupper](mailto:btupper@bigelow.org)
@@ -57,7 +57,8 @@ forecasts, to understanding the complexities of forecasts’ impacts.
 
 This schedule has built in flexibility. Changes will be noted.
 
-### 1. Tuesday Jan 6
+### 1. Tuesday Jan 5
+- When does the future begin?
 
 - Syllabus & Introductions
 
@@ -71,15 +72,17 @@ This schedule has built in flexibility. Changes will be noted.
 
 - Lecture: Forecasting Introduction
 
-- Reading assignment for next time: The Gulf of Maine articles in this
+- Module 1: The Prior. Reading assignment for next time: The Gulf of Maine articles in this
   [folder](https://github.com/BigelowLab/ColbyForecasting/tree/main/reading/Woodard)
   And this paper [Pershing
   2020](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Pershing.elementa.2020.00076.pdf)
   The Pershing paper will be a cornerstone for our course projects, so take a careful look at that one.
   
-### 2. Thurs Jan 8
+### 2. Wednesday Jan 6
 
 - Lecture: Ocean Science / Gulf of Maine Primer
+
+- Episodic Future Thinking for the Gulf of Maine
 
 - Discussion: [Forecast
   cards](https://docs.google.com/spreadsheets/d/19dHtW6VxCXAzko9deqdjYOKp_4KQO96rSsBxxxeN8Yc/edit?gid=0#gid=0)
@@ -96,6 +99,50 @@ This schedule has built in flexibility. Changes will be noted.
 [Helmuth 2002](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Helmuth2002.pdf)
 [Mollomo
   1998](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Mollomo1998.pdf)
+
+### 3. Thursday Jan 7
+
+ - 
+ 
+### 4. Tuesday Jan 12
+
+### 5. Wednesday Jan 13
+
+### 6. Thursday Jan 14
+
+
+### 7. Tuesday Jan 19
+
+### 8. Wednesday Jan 20
+
+### 9. Thursday Jan 21
+
+
+### 10. Tuesday Jan 26
+
+[Project presentations](https://github.com/BigelowLab/ColbyForecasting/blob/main/assignments/presentation.md)
+
+We will have a mini scientific conference where you will present your
+project as you might do at a scientific conference. Plan your
+presentation to be 10 minutes. You may use a slide show (e.g.power
+point), but you are also welcome to use other styles. You should aim at
+communicating a condensed version of what is in your project write-up.
+Because the project write-up isn’t due for a few more days, it is
+acceptable to have open-ended questions or areas where you ask the
+audience for feedback. At the end of the presentations, we will have a
+discussion that attempts to bring this collection of projects together
+into an integrated description of what the Gulf of Maine might look like
+in future decades.
+
+### 11. Wednesday Jan 27
+
+- Continuation of presentations.
+
+### 12. Thursdsay Jan 28
+
+
+
+
 
 ### 3. Monday Jan 12
 
