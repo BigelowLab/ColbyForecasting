@@ -57,7 +57,8 @@ forecasts, to understanding the complexities of forecasts’ impacts.
 
 This schedule has built in flexibility. Changes will be noted.
 
-### 1. Tuesday Jan 6
+### 1. Tuesday Jan 5
+- When does the future begin?
 
 - Syllabus & Introductions
 
@@ -71,15 +72,17 @@ This schedule has built in flexibility. Changes will be noted.
 
 - Lecture: Forecasting Introduction
 
-- Reading assignment for next time: The Gulf of Maine articles in this
+- Module 1: The Prior. Reading assignment for next time: The Gulf of Maine articles in this
   [folder](https://github.com/BigelowLab/ColbyForecasting/tree/main/reading/Woodard)
   And this paper [Pershing
   2020](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Pershing.elementa.2020.00076.pdf)
   The Pershing paper will be a cornerstone for our course projects, so take a careful look at that one.
   
-### 2. Thurs Jan 8
+### 2. Wednesday Jan 6
 
 - Lecture: Ocean Science / Gulf of Maine Primer
+
+- Episodic Future Thinking for the Gulf of Maine
 
 - Discussion: [Forecast
   cards](https://docs.google.com/spreadsheets/d/19dHtW6VxCXAzko9deqdjYOKp_4KQO96rSsBxxxeN8Yc/edit?gid=0#gid=0)
