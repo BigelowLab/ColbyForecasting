@@ -6,7 +6,9 @@ format: html
 > “Organizing is what you do before you do something so that when you do it, it is not all mixed up. 
 >   ~ A.A. Milne
 
+We use an environmental data set for this class that was originally prepared to forecast North Atlantic climate in the future under various scenarios where we, humans, change our production of greenhouse gases. We have prepared a detailed look at the data in our [wiki](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman); please be sure to read that over and try some of the coding steps.
 
+For this class we have prepared some functions that simplify the task of working with the Brickman environmental data. But first...
 
 # Setup
 
@@ -15,5 +17,101 @@ As always, we start by running our setup function. Start RStudio/R, and reload y
 ```{r setup}
 source("setup.R")
 ```
+
+# The environmental variables
+
+## Static variables
+
+Two functions provide easy access to two variables that are, ironically, not variable at all: `depth` and `mask`.
+
+### Depth
+
+Depth is in meters. As a bonus, you can request depth as a series of contours at various levels (aka breaks).
+
+```{r depth}
+depth = read_depth()
+contours = read_depth(contours = TRUE, breaks = c(20, 50, 100, 200, 400, 1000))
+
+ggplot() + 
+  geom_stars(data = depth) + 
+  geom_sf(data = contours, color = "white") + 
+  labs(x = "longtiude", y = "latitude", title = "Depth")
+```
+
+You can see that the relative to areas off of the continental shelf that the Gulf of Maine is shallow. In fact, the range of values of depth covers 3 orders of magnitude (from <1m at the shore to ~5000m off of the shelf). When a variable covers a wide range of values it is often helpful to transform the data onto a log scale, which reduces the range.
+
+```{r log-depth}
+logdepth = depth |>
+  mutate(depth = log10(depth))
+logcontours = contours |>
+  mutate(depth = log10(depth))
+
+ggplot() + 
+  geom_stars(data = logdepth) + 
+  geom_sf(data = logcontours, color = "white") + 
+  labs(x = "longtiude", y = "latitude", title = "Logged Depth")
+```
+Many of our automated functions that rely upon depth will transform depth, but this can be controlled in your version's configuration file.
+
+### Mask
+
+The other static variable is a `mask` that holds the value NA over land, but holds the value 1 everywhere else. This arrangement is very handy for finding observations that fall on land and cleaning up prediction maps that extrapolates over land (it happens!) 
+
+```{r mask}
+mask = read_mask()
+ggplot() + 
+  geom_stars(data = mask) + 
+  geom_sf(data = contours, color = "white") + 
+  labs(x = "longtiude", y = "latitude", title = "Mask with depth contours")
+```
+
+## Variable variables
+
+The remaining variables (that actually vary!) are accessed slightly differently in part because you have choices to make (annual or monthly?  nowish or in the future?  greenhouse-gas-production changes or no  greenhouse-gas-production changes?).  You can learn more about all that in the [wiki](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman). 
+
+
+# Using the configuration to read variables
+
+We have a function that help you read the variables you need for a given configuration. You will have to decide which climate scenario (and period) to read using a "SCENARIO-YEAR-interval" notation. Note that depth, which is flagged for logging in the configuration, is log-transformed automatically.
+
+```{r config}
+cfg = read_config(scientificname = "Mola mola", version = "v1.00")
+env = read_env(cfg, what = "RCP85-2075-mon")
+env
+```
+
+# Extracting environmental data for points
+
+The `extract_obsbkg_env()` function allows you to quickly extract the values from the environmental data for any set of points - like you observation-background points. This will create a file in you version's data directory called `~/data/<scientific_name>/<version>/data/obsbkg_PRESENT-PRESENT-mon.gpkg`.  Well, truth be told the function gathers the data from the other scenario-year combinations, too.  These will have names like `obsbkg_RCP45-2055-mon.gpkg`, `obsbkg_RCP85-2075-mon.gpkg` and so on. 
+
+```{r extract_obsbkg}
+cfg = extract_obsbkg_env(cfg)
+```
+
+You can read these into R with the following...
+
+```{r read_obsbkg_env}
+x = read_obsbkg_env(cfg, what = "PRESENT-PRESENT-mon") |>
+  glimpse()
+```
+
+You can see that `month`, `class` and `geom` have joined with other data.
+
+You can plot these as needed.
+
+```{r plot_obsbkg_env}
+coast = read_coastline()
+ggplot(data = x) + 
+  geom_sf(data = coast, color = "orange") + 
+  geom_sf(data = logcontours, color = "gray80") + 
+  geom_sf(data = x, 
+          mapping = aes(color = Sbtm), shape = "+", alpha = 0.5) + 
+  labs(x = "longtiude", y = "latitude", title = "Sea Bottom Salinity") + 
+  facet_wrap(~month)
+```
+
+# Recap
+
+Background info on the environmental data (covariates!) prepared by David Brickman and others can be found on the [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman). We have explored how to read in the the static variable (depth and mask), and how to extract covariate data for points, such as your observation-background points.
 
 

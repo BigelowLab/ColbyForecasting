@@ -1,3 +1,31 @@
+read_env = function(cfg,
+                    what = c("PRESENT-PRESENT-mon",
+                             "RCP85-2055-mon",
+                             "RCP85-2075-mon")[1]){
+
+  #' Read in covariates associated with a version
+  #' 
+  #' @param cfg configuration list
+  #' @param what chr, the scenario-year-interval combo
+  #' @return stars array of covariates
+  
+  s = strsplit(what, "-", fixed = TRUE)[[1]]
+  
+  db = env_database() |>
+    dplyr::filter(.data$scenario == toupper(s[1]),
+                  .data$year == toupper(s[2]),
+                  .data$interval == tolower(s[3]),
+                  .data$var %in% cfg$covariates$names)
+  ix = c("month", "depth") %in% cfg$covariates$names 
+  if (any(ix)){
+    add = c("month", "depth")[ix]
+  } else {
+    add = NULL
+  }
+  
+  read_env_vars(db, add = add, log_me = cfg$covariates$log_me)
+  
+}
 
 env_variables = function(interval = c("mon", "ann", "all")[1]){
   
@@ -81,13 +109,13 @@ depth_first = function(x){
   x
 }
 
-read_env = function(db = env_database() |>
+read_env_vars = function(db = env_database() |>
                            dplyr::filter(scenario == "PRESENT",
                                          year == "PRESENT",
                                          interval == "mon"), 
+                         path = env_path(),
                          add = c("none", "depth", "month")[1], 
-                         log_me = c("none", "depth", "Xbtm")[1],
-                         path = env_path()){
+                         log_me = c("none", "depth", "Xbtm")[1]){
 
   #' Read Brickman data given a database
   #' 
@@ -101,11 +129,11 @@ read_env = function(db = env_database() |>
   #' If you need two or more scenarios then read into two or more variables.
   #' 
   #' @param db table of database of one group type
+  #' @param path str, the brickman data path
   #' @param add str, zero or more static variable to add like "depth" and "month"
   #'  (as long as the database includes interval 'mon'). If the value is not
   #'  "depth" and/or "month", like "none" or NULL, then nothing is added.
   #' @param log_me str, zero or more variable to log scale, "none" or NULL to skip
-  #' @param path str, the brickman data path
   #' @return stars array
   
   if(length(unique(db$interval)) > 1) {
@@ -153,7 +181,7 @@ read_env = function(db = env_database() |>
     
     if (("depth" %in% tolower(add)) && !("depth" %in% names(x))){
       db = env_database()
-      depth = read_env(db |> filter(scenario == "STATIC", var == "depth"))
+      depth = read_env_vars(db |> filter(scenario == "STATIC", var == "depth"))
       if (length(dim(x) == 3)) {
         dd = sapply(month.abb, function(mon) {depth}, simplify = FALSE)
         depth = do.call(c, append(dd, list(along = list(month = month.abb))))
@@ -345,7 +373,7 @@ read_mask = function(){
   
   db = env_database() |>
     filter(scenario == "STATIC", var == "mask")
-  read_env(db) |>
+  read_env_vars(db) |>
     rlang::set_names("mask")
 }
 
@@ -359,7 +387,7 @@ read_depth = function(contours = FALSE,
   
   db = env_database() |>
     dplyr::filter(var == "depth")
-  x = read_env(db) |>
+  x = read_env_vars(db) |>
     rlang::set_names("depth")
   
   if (contours) {

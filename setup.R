@@ -61,6 +61,7 @@ suppressPackageStartupMessages({
 # this is a hack because one of these packages is overriding the dplyr::slice method
 # and the yardstick::accuracy function
 slice <- dplyr::slice
+mutate <- dplyr::mutate
 accuracy <- yardstick::accuracy
 
 # Set root data path to the data hopefully as a sibling to the project directory

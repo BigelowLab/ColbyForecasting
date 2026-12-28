@@ -117,10 +117,10 @@ If you are wondering about filtering a table, be sure to [check out the wiki on 
 
 You might be wondering what that `|>` is doing. It is called a **pipe**, and it delivers the output of one function to the next function as the first parameter (aka argument). For example, `env_database()` produces a table, that table is immediately passed into `filter()` to choose rows that match our criteria.   
 
-Now that we have the database listing just the records we want, we pass it to the `read_env()` function.
+Now that we have the database listing just the records we want, we pass it to the `read_env_vars()` function.
 
 ```{r read_brickman}
-current = read_env(db)
+current = read_env_vars(db)
 current
 ```
 This loads quite a complex set of arrays, but they have spatial information attached in the `dimensions` section.  The `x` and `y` dimensions represent longitude and latitude respectively.  The 3rd dimension, `month`, is time based.  

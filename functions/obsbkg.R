@@ -20,7 +20,7 @@ extract_obsbkg_env = function(cfg,
     dplyr::mutate(.name = paste(.data$scenario, .data$year, .data$interval, sep = "-"))
   static = env_database(path) |>
     dplyr::filter(scenario == "STATIC") |>
-    read_env(path)
+    read_env_vars(path)
   geomcol = attributes(x)$sf_column
   if (cfg$verbose) log_info("extracting environmental covariates")
   r = r |>
@@ -30,7 +30,7 @@ extract_obsbkg_env = function(cfg,
         ofile = file.path(opath, 
                           sprintf("obsbkg_%s.gpkg", grp$.name[1]))
         stat = stars::st_extract(static, x |> sf::st_coordinates())
-        s = read_env(grp, path)
+        s = read_env_vars(grp, path)
         extract_env_by_month(s, x, form = "wide") |>
           dplyr::bind_cols(stat) |>
           dplyr::relocate(dplyr::all_of(geomcol), 
@@ -161,7 +161,7 @@ basic_obs_and_background_selection = function(cfg,
 
 
 read_obsbkg_env = function(cfg, 
-                           name = "PRESENT-PRESENT-mon",
+                           what = "PRESENT-PRESENT-mon",
                            transform = !is.null(cfg$covariates$transform_fun),
                            form = c("wide", "long")[1]){
   
@@ -169,7 +169,7 @@ read_obsbkg_env = function(cfg,
   #' scenario-year-interval combiantion
   #' 
   #' @param cfg configuration list
-  #' @param name chr, the name of the scenario-year-interval combo
+  #' @param what chr, the name of the scenario-year-interval combo
   #' @param transform logical, if TRUE transform variable (log, etc) as 
   #'   indicated by config
   #' @param form chr, either "wide" (default) or "long"
@@ -178,7 +178,7 @@ read_obsbkg_env = function(cfg,
   file = data_path(scientific_name(cfg$scientificname), 
                    cfg$version, 
                    "data",
-                   sprintf("obsbkg_%s.gpkg", name))
+                   sprintf("obsbkg_%s.gpkg", what))
   
   x = sf::read_sf(file) |>
     dplyr::mutate(class = factor_class(.data$class),

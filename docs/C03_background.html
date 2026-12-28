@@ -480,14 +480,14 @@ y    1  89  46.08 -0.08226 WGS 84 FALSE [y]</code></pre>
  1 Jan       5
  2 Feb      13
  3 Mar      11
- 4 Apr      70
+ 4 Apr      71
  5 May     160
- 6 Jun     333
- 7 Jul     372
- 8 Aug     428
- 9 Sep     236
-10 Oct     185
-11 Nov     102
+ 6 Jun     336
+ 7 Jul     378
+ 8 Aug     431
+ 9 Sep     239
+10 Oct     183
+11 Nov     100
 12 Dec      15</code></pre>
 </div>
 </div>
@@ -498,21 +498,18 @@ y    1  89  46.08 -0.08226 WGS 84 FALSE [y]</code></pre>
 <h2 data-number="1.2" class="anchored" data-anchor-id="sample-background-points"><span class="header-section-number">1.2</span> Sample background points</h2>
 <p>With our thinned observational set in hand, we are ready to sample background points. This is a good moment to pause and recall what role background points play. They are <strong>not</strong> absence locations because we have no idea if the species was there but escaped observation. So what good are they? The answer is that they are used to characterize the environment within which the species is found. The models try to differentiate the surrounding environment from the preferred settings where the species were spotted.</p>
 <div class="callout callout-style-default callout-note callout-titled" title="Gendaken experiment">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
 Gendaken experiment
 </div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Consider a situation where we use the observation locations as both the presence and the background locations - the same data for both. The software would be hard pressed to differentiate between the two based upon SST or any other covariate. If there is no difference, then the likelihood of prediction will be pretty weak.</p>
 <p>But think about an extreme, observations in the Gulf of Maine and background in some distant locale, say the Caribbean. How might that affect a model?</p>
 <p>The sweet spot is somewhere in between - background co-located near the observations but not right on top of them.</p>
-</div>
 </div>
 </div>
 <p>Here we chose how tightly we want the background points to comingle with the observations. One one hand, if we want the background points to closely mirror the observations then we would <em>bias</em> the random selection to be proximal to the observations. On the other hand, we want a more relaxed approach that simple scatters the background points across the study domain (Gulf of Maine) then we will do a truly random sample (with the bias). Every species observation distribution will guide this choice.</p>
@@ -525,7 +522,7 @@ Gendaken experiment
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>nback_month</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 
-  5  13  11  70 160 333 372 428 236 185 102  15 </code></pre>
+  5  13  11  71 160 336 378 431 239 183 100  15 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>nback_year <span class="ot">=</span> <span class="fu">mean</span>(thin_by_dist_count<span class="sc">$</span>n) <span class="sc">|&gt;</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>()</span>
@@ -534,10 +531,10 @@ Gendaken experiment
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>nback_year</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 
-161 161 161 161 161 161 161 161 161 161 161 161 </code></pre>
+162 162 162 162 162 162 162 162 162 162 162 162 </code></pre>
 </div>
 </div>
-<p>Hmmm. The 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161, 161 in <code>nback_year</code>seems like a lot of the sparse months of the winter. Let’s do the monthly counts we have in <code>nback_month</code>, but it might be worth exploring that further depending upon your species.</p>
+<p>Hmmm. The 162 in <code>nback_year</code>seems like a lot of the sparse months of the winter. Let’s do the monthly counts we have in <code>nback_month</code>, but it might be worth exploring that further depending upon your species.</p>
 </section>
 </section>
 <section id="randomly-sample-background-points" class="level2" data-number="1.3">
@@ -560,25 +557,25 @@ Gendaken experiment
 <span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3860 features and 2 fields
+<pre><code>Simple feature collection with 3884 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.80943 ymin: 38.84118 xmax: -65.00391 ymax: 45.54306
+Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.4608
 Geodetic CRS:  WGS 84
-# A tibble: 3,860 × 3
+# A tibble: 3,884 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence         (-71.31 41.49)
+ 1 Jan   presence   (-69.62994 43.65584)
  2 Jan   presence   (-72.05151 39.07928)
- 3 Jan   presence   (-69.62994 43.65584)
+ 3 Jan   presence         (-71.31 41.49)
  4 Jan   presence       (-71.989 39.668)
  5 Jan   presence   (-67.79617 42.75941)
- 6 Jan   background (-68.72191 40.19592)
- 7 Jan   background (-65.84267 40.03139)
- 8 Jan   background (-70.12039 40.77176)
- 9 Jan   background (-69.79134 42.17025)
-10 Jan   background (-70.86076 40.19592)
-# ℹ 3,850 more rows</code></pre>
+ 6 Jan   background (-70.28492 41.34761)
+ 7 Jan   background  (-68.0638 42.25251)
+ 8 Jan   background (-74.48037 39.20875)
+ 9 Jan   background (-68.80417 42.82836)
+10 Jan   background (-67.98153 39.12649)
+# ℹ 3,874 more rows</code></pre>
 </div>
 </div>
 <p>A quick tally of the class by month confirms that our <code>nback_month</code> points is used consistently every month. Of course, we don’t have to have it that way.</p>
@@ -595,8 +592,8 @@ Geodetic CRS:  WGS 84
  4 Feb   background    13
  5 Mar   presence      11
  6 Mar   background    11
- 7 Apr   presence      70
- 8 Apr   background    70
+ 7 Apr   presence      71
+ 8 Apr   background    71
  9 May   presence     160
 10 May   background   160
 # ℹ 14 more rows</code></pre>
@@ -650,25 +647,25 @@ Geodetic CRS:  WGS 84
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3860 features and 2 fields
+<pre><code>Simple feature collection with 3884 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
+Bounding box:  xmin: -74.70772 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
 Geodetic CRS:  WGS 84
-# A tibble: 3,860 × 3
+# A tibble: 3,884 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence         (-71.31 41.49)
+ 1 Jan   presence   (-69.62994 43.65584)
  2 Jan   presence   (-72.05151 39.07928)
- 3 Jan   presence   (-69.62994 43.65584)
+ 3 Jan   presence         (-71.31 41.49)
  4 Jan   presence       (-71.989 39.668)
  5 Jan   presence   (-67.79617 42.75941)
- 6 Jan   background (-70.03813 42.99289)
- 7 Jan   background  (-67.57021 43.4042)
- 8 Jan   background (-68.72191 42.66383)
- 9 Jan   background  (-71.10756 39.7846)
-10 Jan   background (-68.72191 40.77176)
-# ℹ 3,850 more rows</code></pre>
+ 6 Jan   background (-69.79134 42.41704)
+ 7 Jan   background  (-65.1023 40.19592)
+ 8 Jan   background (-68.88643 41.75893)
+ 9 Jan   background (-72.34151 39.29102)
+10 Jan   background (-68.55738 40.19592)
+# ℹ 3,874 more rows</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -695,8 +692,8 @@ Geodetic CRS:  WGS 84
  4 Feb   background    13
  5 Mar   presence      11
  6 Mar   background    11
- 7 Apr   presence      70
- 8 Apr   background    70
+ 7 Apr   presence      71
+ 8 Apr   background    71
  9 May   presence     160
 10 May   background   160
 # ℹ 14 more rows</code></pre>
@@ -720,17 +717,43 @@ background_selection:
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">select_obs_and_background</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-23 16:39:42] INFO selecting with basic_obs_and_background_selection() </code></pre>
+<pre><code>[2026-12-28 12:24:44] INFO selecting with basic_obs_and_background_selection() </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-23 16:39:52] INFO mapping observations and background </code></pre>
+<pre><code>[2026-12-28 12:24:53] INFO mapping observations and background </code></pre>
+</div>
+</div>
+<p>… which will create a file called <code>~/data/&lt;scientific_name&gt;/&lt;version&gt;/data/obsbkg.gpkg</code>. You can read this into an R variable like shown below. There isn’t much in it other than a class lable, the month and the spatial info.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>ob <span class="ot">=</span> <span class="fu">read_obsbkg</span>(cfg)</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>ob</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Simple feature collection with 6938 features and 2 fields
+Geometry type: POINT
+Dimension:     XY
+Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
+Geodetic CRS:  WGS 84
+# A tibble: 6,938 × 3
+   month class                      geom
+ * &lt;dbl&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
+ 1     1 presence         (-71.31 41.49)
+ 2     1 presence   (-72.05151 39.07928)
+ 3     1 presence   (-67.79617 42.75941)
+ 4     1 presence       (-71.989 39.668)
+ 5     1 presence   (-69.62994 43.65584)
+ 6     1 background (-72.25925 40.19592)
+ 7     1 background  (-66.99437 42.4993)
+ 8     1 background  (-72.8351 39.70234)
+ 9     1 background (-72.99962 39.20875)
+10     1 background (-70.28492 40.60724)
+# ℹ 6,928 more rows</code></pre>
 </div>
 </div>
 <p>If your configuration is complete it will perform all of the different types of steps we have examined on this page.</p>
 </section>
 <section id="recap" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Recap</h1>
-<p>We have learned about two ways thinning observations so that we can move toward a balanced distribution through the months. We also learned about how we can choose random sampling of background points or use a emi-random biased sampling method. We also considered how many background points to select each month (a standard that is the same for all months or a per-month number). You can mix and match these using the automated function <code>select_obs_and_background()</code>.</p>
+<p>We have learned about two ways thinning observations so that we can move toward a balanced distribution through the months. We also learned about how we can choose random sampling of background points or use a semi-random biased sampling method. We also considered how many background points to select each month (a standard that is the same for all months or a per-month number). You can mix and match these using the automated function <code>select_obs_and_background()</code>.</p>
 
 
 </section>

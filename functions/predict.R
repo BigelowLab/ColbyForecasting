@@ -33,7 +33,7 @@ build_prediction = function(cfg,
       add = NULL
     }
     
-    env = read_env(db, add = add, log_me = cfg$covariates$log_me)
+    env = read_env_vars(db, add = add, log_me = cfg$covariates$log_me)
     
     filename = version_path(cfg, "data",
                             sprintf("prediction_%s.Rds", wh))
