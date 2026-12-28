@@ -19,7 +19,7 @@ phone:
 
 - Nick Record: 207-315-2567 x316
 
-Meeting times: Mon, Tues and Thurs 1:00-4:00 pm
+Meeting times: Tues, Wed, Thurs 12:00-3:00 pm
 
 Virtual (zoom) office hours by appointment - just contact [Ben
 Tupper](mailto:btupper@bigelow.org)
