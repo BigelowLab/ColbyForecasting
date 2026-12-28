@@ -3,6 +3,9 @@ title: "Configuration"
 format: html
 ---
 
+> “Organizing is what you do before you do something so that when you do it, it is not all mixed up. 
+>   ~ [A.A. Milne](https://en.wikipedia.org/wiki/A._A._Milne)
+
 # Learn about lists
 
 A list in R is a container that can contain any number of other things. Elements added to a list are stored in the ordered they are added, and you can tag individual elements with user-friendly names. There's a lot to learn about these very useful containers - [learn more here](https://www.spsanderson.com/steveondata/posts/2024-10-29/).

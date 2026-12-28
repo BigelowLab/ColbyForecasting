@@ -3,6 +3,9 @@ title: "Coding"
 format: html
 ---
 
+> Software eventually and necessarily gained the same respect as any other discipline.
+> ~ [Margaret H. Hamilton](https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer))
+
 # Background
 
 

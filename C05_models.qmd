@@ -16,7 +16,12 @@ We can choose from a number of different models: [random forest "rf"](https://en
   
 + **Likelihood and Probability**
   - probability: "50% chance of rain", "80% chance of a fatal fall"
-  - relativity: "low likelihood of encounter", "some likelihood of encounter"2199olkm, spired to follow this route by using this [tidy models tutorial](https://oj713.github.io/tidymodels/index.html) prepared by our colleague [Omi Johnson](https://github.com/oj713?tab=repositories).
+  - relativity: "low likelihood of encounter", "some likelihood of encounter"
+  
++ **Continuous**
+
+  - "40,283 people are expected to vote", "the temperature will reach 23", "6 inches of snow", "the flight will arrive at 2:03pm"
+
 
 # Setup 
 
@@ -26,27 +31,45 @@ As always, we start by running our setup function. Start RStudio/R, and reload y
 source("setup.R")
 ```
 
-# Load data - choose a month and sampling approach
+# Splitting your data - a premodeling step 
 
-Let's load what we need to build a model" the configuration and the complete covariate data.  Notice that we (a) transform month to a simple numeric value (it's easier to work with as a number) and (b) select the covariates that are included in our configuration plus "class".
+Typically data is split into a training group and a testing group. The idea is that the model is created using the training data, and then later assessed using the testing data. Within each group we shall have representatives of both presence and background classes. We'll aim for 80% of the data to train on while reserving 20% of the data for later testing. 
 
-You may also catch that we log scale `depth` and `Xbtm`.  This reduces the numeric range of each to be more comparable to those of the other covariates. This is a common trick when dealing with data that ranges over orders of magnitude compared to companion data.
+Believe it or not, we'll subsequently divide the training data into subgroups called "folds".  We don't do that with the testing data.  The training data folds are used to automatically fine tune the various parameters to be set for each model type - these are called "hyper-parameters".  It sounds fancy, but really it's just like an experienced carpenter knowing which tools to choose, and an experienced chef knowing the best proportions. Each could finish the job at hand using the standard/default tools and ingredients, but having accumulated experience they each are able to make better choices.  That's exactly how we are using the folds, it's like gaining experience by repeating the task but each time havign a slightly different training data set.  More on this later, but first lets' make the initial split into testing and training data.
 
+Let's reload the configuration list, the observation-background data (with environmental covariates!) and get started.
 
-```{r load_data}
-cfg = read_configuration(scientificname = "Mola mola", version = "v1")
-model_input = read_model_input(scientificname = "Mola mola", 
-                               version = "v1",
-                               log_me = c("depth", "Xbtm")) |>
-  dplyr::mutate(month = month_as_number(.data$month)) |>
-  select(all_of(c("class", cfg$keep)))
+```{r read_config}
+cfg = read_configuration(scientificname = "Mola mola", version = "v1.00")
+x = read_obsbkg_env(cfg)
 ```
 
-# Splitting the data into groups
+Splitting can be done in one of two ways (in this course): (a) basic random split or (b) spatial checkerboard. Each offers benefits and drawbacks.  When to use which one is really up to the user, and the choices can be configured in the, you guessed it!, the configuration file.
 
-Here we want to split the data into two groups: data for training the model during creation and data for testing the model after we have created it. We'll aim for 80% of the data to train on and reserving 20% of the data for later testing. 
+## A basic random split
 
-After that, we want to split the **training** data so that we have groups, or "folds", across the spatial domain. This will look approximately like a checkerboard where we (potentially) have a balance of observations and background represented, but it is possible to have strong imbalance in any of the checkerboard squares. That's OK.
+Here we do a simple random split of the data - no effort is used to consider the spatial arrangement of the data, but we do want the training and testing groups to have about the same proportion of presence-to-background ratio. In the configuration we might have a section that looks like this...
+
+```
+premodel:
+  seed: 123
+  initial:
+    initial_split:     #<-- basic random split
+      prop: 0.2        #<-- ratio of testing (20%) to training (80%)
+  folds:
+    spatial_block_cv:
+      nfolds: 5
+      offset: 1.0e-05
+      ngrid: 10
+```
+
+## Setting the seed
+
+We can see the `folds` which we'll look at later, but what is that seed thing? Strangely enough, we set a random number generators seed value so that we can reproduce those same random number at some other time.  It may feel antithetical to random-ness to have it exactly repeatable.  Say what?  
+
+Here's how it was explained to us. Consider the days when there were people publishing huge volumes of randomly generated number. Yep, page after page after page of columns of random integers. It was a thing! Setting the seed is like specifying the page number, in our case, page 123, and to start reading off the columns of random numbers. Today the books are gone, and have been replaced by algorithms, but the concept remains.
+
+
 
 ## Initial split into training and testing groups
 
