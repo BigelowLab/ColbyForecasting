@@ -3,7 +3,7 @@ title: "Background"
 format: html
 ---
 
-> No choice is the wrong choice as long as you make a choice. The only wrong choice is choosing not to make one. ~ [Jake Abel](https://en.wikipedia.org/wiki/Jack_Abel)
+*"No choice is the wrong choice as long as you make a choice. The only wrong choice is choosing not to make one."* ~ [Jake Abel](https://en.wikipedia.org/wiki/Jack_Abel)
 
 Traditional ecological surveys are systematic, for a given species survey data sets tell us where the species is found and where it is absent. Think of quadrat studies, where every thing in a bounded area is sampled - which will indicate definitive absences for things not found.  
 

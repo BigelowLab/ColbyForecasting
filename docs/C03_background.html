@@ -265,9 +265,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<blockquote class="blockquote">
-<p>No choice is the wrong choice as long as you make a choice. The only wrong choice is choosing not to make one. ~ <a href="https://en.wikipedia.org/wiki/Jack_Abel">Jake Abel</a></p>
-</blockquote>
+<p><em>“No choice is the wrong choice as long as you make a choice. The only wrong choice is choosing not to make one.”</em> ~ <a href="https://en.wikipedia.org/wiki/Jack_Abel">Jake Abel</a></p>
 <p>Traditional ecological surveys are systematic, for a given species survey data sets tell us where the species is found and where it is absent. Think of quadrat studies, where every thing in a bounded area is sampled - which will indicate definitive absences for things not found.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -482,11 +480,11 @@ y    1  89  46.08 -0.08226 WGS 84 FALSE [y]</code></pre>
  3 Mar      11
  4 Apr      71
  5 May     160
- 6 Jun     336
- 7 Jul     378
- 8 Aug     431
+ 6 Jun     333
+ 7 Jul     377
+ 8 Aug     426
  9 Sep     239
-10 Oct     183
+10 Oct     184
 11 Nov     100
 12 Dec      15</code></pre>
 </div>
@@ -522,7 +520,7 @@ Gendaken experiment
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>nback_month</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 
-  5  13  11  71 160 336 378 431 239 183 100  15 </code></pre>
+  5  13  11  71 160 333 377 426 239 184 100  15 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>nback_year <span class="ot">=</span> <span class="fu">mean</span>(thin_by_dist_count<span class="sc">$</span>n) <span class="sc">|&gt;</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>()</span>
@@ -531,10 +529,10 @@ Gendaken experiment
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>nback_year</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 
-162 162 162 162 162 162 162 162 162 162 162 162 </code></pre>
+161 161 161 161 161 161 161 161 161 161 161 161 </code></pre>
 </div>
 </div>
-<p>Hmmm. The 162 in <code>nback_year</code>seems like a lot of the sparse months of the winter. Let’s do the monthly counts we have in <code>nback_month</code>, but it might be worth exploring that further depending upon your species.</p>
+<p>Hmmm. The 161 in <code>nback_year</code>seems like a lot of the sparse months of the winter. Let’s do the monthly counts we have in <code>nback_month</code>, but it might be worth exploring that further depending upon your species.</p>
 </section>
 </section>
 <section id="randomly-sample-background-points" class="level2" data-number="1.3">
@@ -557,25 +555,25 @@ Gendaken experiment
 <span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3884 features and 2 fields
+<pre><code>Simple feature collection with 3868 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.4608
+Bounding box:  xmin: -74.89169 ymin: 38.84118 xmax: -65.01106 ymax: 45.54306
 Geodetic CRS:  WGS 84
-# A tibble: 3,884 × 3
+# A tibble: 3,868 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence   (-69.62994 43.65584)
- 2 Jan   presence   (-72.05151 39.07928)
+ 1 Jan   presence   (-67.79617 42.75941)
+ 2 Jan   presence   (-69.62994 43.65584)
  3 Jan   presence         (-71.31 41.49)
  4 Jan   presence       (-71.989 39.668)
- 5 Jan   presence   (-67.79617 42.75941)
- 6 Jan   background (-70.28492 41.34761)
- 7 Jan   background  (-68.0638 42.25251)
- 8 Jan   background (-74.48037 39.20875)
- 9 Jan   background (-68.80417 42.82836)
-10 Jan   background (-67.98153 39.12649)
-# ℹ 3,874 more rows</code></pre>
+ 5 Jan   presence   (-72.05151 39.07928)
+ 6 Jan   background (-68.39285 39.45554)
+ 7 Jan   background (-65.51362 43.32194)
+ 8 Jan   background (-67.15889 42.25251)
+ 9 Jan   background  (-70.44945 39.7846)
+10 Jan   background (-70.86076 41.01856)
+# ℹ 3,858 more rows</code></pre>
 </div>
 </div>
 <p>A quick tally of the class by month confirms that our <code>nback_month</code> points is used consistently every month. Of course, we don’t have to have it that way.</p>
@@ -647,25 +645,25 @@ Geodetic CRS:  WGS 84
 <span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3884 features and 2 fields
+<pre><code>Simple feature collection with 3868 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.70772 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
+Bounding box:  xmin: -74.70772 ymin: 38.84118 xmax: -65.01106 ymax: 45.1333
 Geodetic CRS:  WGS 84
-# A tibble: 3,884 × 3
+# A tibble: 3,868 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence   (-69.62994 43.65584)
- 2 Jan   presence   (-72.05151 39.07928)
+ 1 Jan   presence   (-67.79617 42.75941)
+ 2 Jan   presence   (-69.62994 43.65584)
  3 Jan   presence         (-71.31 41.49)
  4 Jan   presence       (-71.989 39.668)
- 5 Jan   presence   (-67.79617 42.75941)
- 6 Jan   background (-69.79134 42.41704)
- 7 Jan   background  (-65.1023 40.19592)
- 8 Jan   background (-68.88643 41.75893)
- 9 Jan   background (-72.34151 39.29102)
-10 Jan   background (-68.55738 40.19592)
-# ℹ 3,874 more rows</code></pre>
+ 5 Jan   presence   (-72.05151 39.07928)
+ 6 Jan   background (-68.22832 40.27818)
+ 7 Jan   background (-70.94303 40.44271)
+ 8 Jan   background (-72.50604 39.94913)
+ 9 Jan   background (-70.94303 40.19592)
+10 Jan   background (-68.47512 42.99289)
+# ℹ 3,858 more rows</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -717,10 +715,10 @@ background_selection:
 <div class="cell">
 <div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">select_obs_and_background</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-28 12:24:44] INFO selecting with basic_obs_and_background_selection() </code></pre>
+<pre><code>[2026-12-29 09:12:22] INFO selecting with basic_obs_and_background_selection() </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-28 12:24:53] INFO mapping observations and background </code></pre>
+<pre><code>[2026-12-29 09:12:31] INFO mapping observations and background </code></pre>
 </div>
 </div>
 <p>… which will create a file called <code>~/data/&lt;scientific_name&gt;/&lt;version&gt;/data/obsbkg.gpkg</code>. You can read this into an R variable like shown below. There isn’t much in it other than a class lable, the month and the spatial info.</p>
@@ -728,25 +726,25 @@ background_selection:
 <div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a>ob <span class="ot">=</span> <span class="fu">read_obsbkg</span>(cfg)</span>
 <span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a>ob</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 6938 features and 2 fields
+<pre><code>Simple feature collection with 8016 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
+Bounding box:  xmin: -74.80943 ymin: 38.84118 xmax: -65.00391 ymax: 45.4608
 Geodetic CRS:  WGS 84
-# A tibble: 6,938 × 3
+# A tibble: 8,016 × 3
    month class                      geom
  * &lt;dbl&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1     1 presence         (-71.31 41.49)
+ 1     1 presence   (-69.62994 43.65584)
  2     1 presence   (-72.05151 39.07928)
- 3     1 presence   (-67.79617 42.75941)
- 4     1 presence       (-71.989 39.668)
- 5     1 presence   (-69.62994 43.65584)
- 6     1 background (-72.25925 40.19592)
- 7     1 background  (-66.99437 42.4993)
- 8     1 background  (-72.8351 39.70234)
- 9     1 background (-72.99962 39.20875)
-10     1 background (-70.28492 40.60724)
-# ℹ 6,928 more rows</code></pre>
+ 3     1 presence       (-71.989 39.668)
+ 4     1 presence   (-67.79617 42.75941)
+ 5     1 presence         (-71.31 41.49)
+ 6     1 background (-70.86076 42.41704)
+ 7     1 background (-68.88643 44.22684)
+ 8     1 background (-67.65248 41.34761)
+ 9     1 background (-69.46228 41.10082)
+10     1 background  (-65.34909 40.6895)
+# ℹ 8,006 more rows</code></pre>
 </div>
 </div>
 <p>If your configuration is complete it will perform all of the different types of steps we have examined on this page.</p>

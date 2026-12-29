@@ -3,9 +3,7 @@ title: "Observations"
 format: html
 ---
 
-> 
-Observation is like a muscle. It grows stronger with use and atrophies without use. Exercise your observation muscle and you will become a more powerful decoder of the world around you.
-> ~ [Joe Navarro](https://en.wikipedia.org/wiki/Joe_Navarro) 
+*"Observation is like a muscle. It grows stronger with use and atrophies without use. Exercise your observation muscle and you will become a more powerful decoder of the world around you."* ~ [Joe Navarro](https://en.wikipedia.org/wiki/Joe_Navarro) 
 
 # Obtaining observational data
 

@@ -3,8 +3,7 @@ title: "Models"
 format: html
 ---
 
-> All models are wrong, but some are useful.
->   ~ [George Box](https://en.wikipedia.org/wiki/George_E._P._Box)
+*"All models are wrong, but some are useful."* ~ [George Box](https://en.wikipedia.org/wiki/George_E._P._Box)
 
 Modeling starts with a collection of observations (presence and background for us!) and ends up with a collection of coefficients that can be used with one or more formulas to make a prediction about the past ("hindcast"), the present ("nowcast") or the future ("forecast").  We are using modeling specifically to make habitat suitability maps for select species under two climate scenarios (RCP45 and RCP85) at two different times (2055 and 2075) in the future.
 

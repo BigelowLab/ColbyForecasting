@@ -3,8 +3,7 @@ title: "Covariates"
 format: html
 ---
 
-> What is the use of a house if you haven't got a tolerable planet to put it on?
->   ~[Henry David Thoreau](https://en.wikipedia.org/wiki/Henry_David_Thoreau)
+*"What is the use of a house if you haven't got a tolerable planet to put it on?"* ~[Henry David Thoreau](https://en.wikipedia.org/wiki/Henry_David_Thoreau)
 
 We use an environmental data set for this class that was originally prepared to forecast North Atlantic climate in the future under various scenarios where we, humans, change our production of greenhouse gases. We have prepared a detailed look at the data in our [wiki](https://github.com/BigelowLab/ColbyForecasting/wiki/Brickman); please be sure to read that over and try some of the coding steps.
 
