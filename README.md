@@ -55,7 +55,7 @@ forecasts, to understanding the complexities of forecasts’ impacts.
 
 ## **SCHEDULE** 
 
-This schedule has built in flexibility. Changes will be noted.
+This schedule has built-in flexibility. Changes will be noted.
 
 ### 1. Tuesday Jan 5
 - When does the future begin?
@@ -65,12 +65,12 @@ This schedule has built in flexibility. Changes will be noted.
 - Discussion: What are we forecasting?
 
 - [Discussion
-  notes](https://docs.google.com/document/d/12EHB44If98Kb811HNHM8uQfErNeU8lqITtzsWVBcFqo/edit?tab=t.0)
-
-- [Superforecasting
-  challenge](https://docs.google.com/forms/d/e/1FAIpQLSeuuLMzVbg8Hsdn9slGt5qFx1P78tCbKzsEuuHdnt3auQIC2Q/viewform?usp=sharing&ouid=104137235354632912497)
+  notes](https://docs.google.com/presentation/d/1URWKai4eB3_B3cGwtllBy3CQ0M37TK2Hdee1PQeb3jo/edit?slide=id.p#slide=id.p)
 
 - Lecture: Forecasting Introduction
+
+- [Superforecasting
+  challenge](https://docs.google.com/forms/d/1DiRKL7OkEslP7f2sNxEGcpXbgSlgUO1fbHY7chBCB5E/viewform?edit_requested=true)
 
 - Module 1: The Prior. Reading assignment for next time: The Gulf of Maine articles in this
   [folder](https://github.com/BigelowLab/ColbyForecasting/tree/main/reading/Woodard)
@@ -102,9 +102,11 @@ This schedule has built in flexibility. Changes will be noted.
 
 ### 3. Thursday Jan 7
 
- - 
+ - Panel: Early career scientists in Ocean Forecasting
+
  
 ### 4. Tuesday Jan 12
+
 
 ### 5. Wednesday Jan 13
 
