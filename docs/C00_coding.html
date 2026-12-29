@@ -265,6 +265,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<p><em>Software eventually and necessarily gained the same respect as any other discipline.</em> ~ <a href="https://en.wikipedia.org/wiki/Margaret_Hamilton_(software_engineer)">Margaret H. Hamilton</a></p>
 <section id="background" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Background</h1>
 <p>Coding is the practice of writing instructions for computers to follow; computers aren’t clever by themselves - they need to be told what to do. Most coding is text-based; people writing coding instructions into simple text documents. But some coding is <a href="https://en.wikipedia.org/wiki/Visual_programming_language">graphical or visual</a>. We shall be using text-based coding. We are going to use a free and open source general programming language called R. <a href="https://www.r-project.org/">R programming language</a> has its roots in statistics and science, but it really can be used for anything.</p>
@@ -353,7 +354,7 @@ Note
         x = sf::st_as_sf(x, coords = c("lon", "lat"), crs = 4326)
     x
 }
-&lt;bytecode: 0x55dea31fb5a0&gt;</code></pre>
+&lt;bytecode: 0x556a7a5b6d90&gt;</code></pre>
 </div>
 </div>
 <p>If that still doesn’t work, we highly recommend trying <a href="https://rseek.org/">Rseek.org</a> which is an R-language specific search engine.</p>
@@ -448,9 +449,9 @@ Geodetic CRS:  WGS 84
 </div>
 <p>If you are wondering about filtering a table, be sure to <a href="https://github.com/BigelowLab/ColbyForecasting/wiki/tables">check out the wiki on tabular data</a> to get started.</p>
 <p>You might be wondering what that <code>|&gt;</code> is doing. It is called a <strong>pipe</strong>, and it delivers the output of one function to the next function as the first parameter (aka argument). For example, <code>env_database()</code> produces a table, that table is immediately passed into <code>filter()</code> to choose rows that match our criteria.</p>
-<p>Now that we have the database listing just the records we want, we pass it to the <code>read_env()</code> function.</p>
+<p>Now that we have the database listing just the records we want, we pass it to the <code>read_env_vars()</code> function.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>current <span class="ot">=</span> <span class="fu">read_env</span>(db)</span>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>current <span class="ot">=</span> <span class="fu">read_env_vars</span>(db)</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>current</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>stars object with 3 dimensions and 8 attributes
