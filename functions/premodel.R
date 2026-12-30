@@ -66,6 +66,11 @@ split_model_data = function(cfg,
   invisible(cfg)
 }
 
+split_and_fold_data = function(cfg, x = read_obsbkg_env(cfg)){
+  #' @rdname split_model_data
+  split_model_data(cfg, x = x)
+}
+
 
 read_initial_split = function(cfg){
   #' Read the initial split data
@@ -85,6 +90,11 @@ read_cv_training_data = function(cfg){
   path = data_path(scientific_name(cfg$scientificname), cfg$version, "data") 
   ifile = file.path(path, "obsbkg_cv_training_data.Rds")
   readRDS(ifile)
+}
+
+read_folds = function(cfg){
+  #' @rdname read_cv_training_data
+  read_cv_training_data(cfg)
 }
 
 

@@ -1,11 +1,12 @@
-new_version = function(cfg){
+new_version = function(cfg, overwrite = FALSE){
   #' Create a new version directory given a configuration list
   #' 
   #' @param cfg configuration list
+  #' @param overwrite logical, if TRUE then overwrite, otherwise ask the user
   #' @return the input configuration list
   
   path = version_path(cfg)
-  if (dir.exists(path)){
+  if (dir.exists(path) && !overwrite){
     if(interactive()){
       resp = menu(c("overwrite the exisiting directory", "cancel"), 
                   title = sprintf("That version already exists! %s %s",

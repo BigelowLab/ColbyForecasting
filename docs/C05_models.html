@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Models – Colby Forecasting</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./C06_prediction.html" rel="next">
+<link href="./C04_covariates.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./C05_models.html">Models</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Colby Forecasting</a> 
+        <div class="sidebar-tools-main">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label=""><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting">
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting/issues">
+            Report a bug or ask a question
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item sidebar-tools-main-item" href="https://github.com/BigelowLab/ColbyForecasting/wiki">
+            Wiki
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Home</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C00_coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Coding</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C01_configuration.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Configuration</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C02_observations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Observations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C03_background.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Background</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C04_covariates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Covariates</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C05_models.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./C06_prediction.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Prediction</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./about.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">About</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup"><span class="header-section-number">1</span> Setup</a></li>
+  <li><a href="#splitting-your-data---a-premodeling-step" id="toc-splitting-your-data---a-premodeling-step" class="nav-link" data-scroll-target="#splitting-your-data---a-premodeling-step"><span class="header-section-number">2</span> Splitting your data - a premodeling step</a>
+  <ul class="collapse">
+  <li><a href="#a-basic-random-split" id="toc-a-basic-random-split" class="nav-link" data-scroll-target="#a-basic-random-split"><span class="header-section-number">2.1</span> A basic random split</a></li>
+  <li><a href="#setting-the-seed" id="toc-setting-the-seed" class="nav-link" data-scroll-target="#setting-the-seed"><span class="header-section-number">2.2</span> Setting the seed</a></li>
+  <li><a href="#initial-split-into-training-and-testing-groups" id="toc-initial-split-into-training-and-testing-groups" class="nav-link" data-scroll-target="#initial-split-into-training-and-testing-groups"><span class="header-section-number">2.3</span> Initial split into training and testing groups</a></li>
+  <li><a href="#split-training-group-into-folds" id="toc-split-training-group-into-folds" class="nav-link" data-scroll-target="#split-training-group-into-folds"><span class="header-section-number">2.4</span> Split training group into folds</a></li>
+  </ul></li>
+  <li><a href="#building-a-workflow" id="toc-building-a-workflow" class="nav-link" data-scroll-target="#building-a-workflow"><span class="header-section-number">3</span> Building a workflow</a>
+  <ul class="collapse">
+  <li><a href="#metric" id="toc-metric" class="nav-link" data-scroll-target="#metric"><span class="header-section-number">3.1</span> .metric</a></li>
+  <li><a href="#prediction" id="toc-prediction" class="nav-link" data-scroll-target="#prediction"><span class="header-section-number">3.2</span> <code>.prediction</code></a></li>
+  <li><a href="#workflow" id="toc-workflow" class="nav-link" data-scroll-target="#workflow"><span class="header-section-number">3.3</span> <code>.workflow</code></a></li>
+  </ul></li>
+  <li><a href="#configuring-a-workflow" id="toc-configuring-a-workflow" class="nav-link" data-scroll-target="#configuring-a-workflow"><span class="header-section-number">4</span> Configuring a workflow</a>
+  <ul class="collapse">
+  <li><a href="#model-section" id="toc-model-section" class="nav-link" data-scroll-target="#model-section"><span class="header-section-number">4.1</span> Model section</a></li>
+  <li><a href="#metrics" id="toc-metrics" class="nav-link" data-scroll-target="#metrics"><span class="header-section-number">4.2</span> Metrics</a></li>
+  <li><a href="#tune-structure" id="toc-tune-structure" class="nav-link" data-scroll-target="#tune-structure"><span class="header-section-number">4.3</span> Tune structure</a></li>
+  </ul></li>
+  <li><a href="#exploring-the-collection-of-model-fit-results-workflow-building" id="toc-exploring-the-collection-of-model-fit-results-workflow-building" class="nav-link" data-scroll-target="#exploring-the-collection-of-model-fit-results-workflow-building"><span class="header-section-number">5</span> Exploring the collection of model fit results (workflow building)</a>
+  <ul class="collapse">
+  <li><a href="#a-table-of-metrics" id="toc-a-table-of-metrics" class="nav-link" data-scroll-target="#a-table-of-metrics"><span class="header-section-number">5.0.1</span> A table of metrics</a></li>
+  <li><a href="#confusion-matrices-and-accuracy" id="toc-confusion-matrices-and-accuracy" class="nav-link" data-scroll-target="#confusion-matrices-and-accuracy"><span class="header-section-number">5.0.2</span> Confusion matrices and accuracy</a></li>
+  <li><a href="#partial-dependence-plot" id="toc-partial-dependence-plot" class="nav-link" data-scroll-target="#partial-dependence-plot"><span class="header-section-number">5.0.3</span> Partial dependence plot</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">6</span> Recap</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Models</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><em>“All models are wrong, but some are useful.”</em> ~ <a href="https://en.wikipedia.org/wiki/George_E._P._Box">George Box</a></p>
+<p>Modeling starts with a collection of observations (presence and background for us!) and ends up with a collection of coefficients that can be used with one or more formulas to make a prediction about the past (“hindcast”), the present (“nowcast”) or the future (“forecast”). We are using modeling specifically to make habitat suitability maps for select species under two climate scenarios (RCP45 and RCP85) at two different times (2055 and 2075) in the future.</p>
+<p>We can choose from a number of different models: <a href="https://en.wikipedia.org/wiki/Random_forest">random forest “rf”</a>, <a href="https://en.wikipedia.org/wiki/Principle_of_maximum_entropy">maximum entropy “maxent” or “maxnet”</a>, <a href="boosted regression trees">boosted regression trees “brt”</a>, <a href="https://en.wikipedia.org/wiki/General_linear_model">general linear models “glm”</a>, etc. The point of each is to make a mathematical representation of natural occurrences. It is important to consider what those occurrences might be - <em>categorical</em> like labels? <em>likelihoods</em> like probabilities? <em>continuous</em> like measurements? Here are examples of each…</p>
+<ul>
+<li><p><strong>Categorical</strong></p>
+<ul>
+<li>two class labels: “present/absence”, “red/green”, “shell/no shell”, “alive/dead”</li>
+<li>multi-class labels: “vanilla/chocolate/strawberry”, “immature/mature/aged”</li>
+</ul></li>
+<li><p><strong>Likelihood and Probability</strong></p>
+<ul>
+<li>probability: “50% chance of rain”, “80% chance of a fatal fall”</li>
+<li>relativity: “low likelihood of encounter”, “some likelihood of encounter”</li>
+</ul></li>
+<li><p><strong>Continuous</strong></p>
+<ul>
+<li>“40,283 people are expected to vote”, “the temperature will reach 23”, “6 inches of snow”, “the flight will arrive at 2:03pm”</li>
+</ul></li>
+</ul>
+<section id="setup" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Setup</h1>
+<p>As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu <code>File &gt; Recent Projects</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"setup.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>devmode:  /mnt/ecocast/projects/ColbyForecasting/ColbyForecasting </code></pre>
+</div>
+</div>
+</section>
+<section id="splitting-your-data---a-premodeling-step" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Splitting your data - a premodeling step</h1>
+<p>Typically data is split into a training group and a testing group. The idea is that the model is created using the training data, and then later assessed using the testing data. Within each group we shall have representatives of both presence and background classes. We’ll aim for 80% of the data to train on while reserving 20% of the data for later testing.</p>
+<p>Believe it or not, we’ll subsequently divide the training data into subgroups called “folds”. We don’t do that with the testing data. The training data folds are used to automatically fine tune the various parameters to be set for each model type - these are called “hyper-parameters”. It sounds fancy, but really it’s just like an experienced carpenter knowing which tools to choose, and an experienced chef knowing the best proportions. Each could finish the job at hand using the standard/default tools and ingredients, but having accumulated experience they each are able to make better choices. That’s exactly how we are using the folds, it’s like gaining experience by repeating the task but each time havign a slightly different training data set. More on this later, but first lets’ make the initial split into testing and training data.</p>
+<p>Let’s reload the configuration list, the observation-background data (with environmental covariates!) and get started.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_configuration</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">read_obsbkg_env</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Splitting can be done in one of two ways (in this course): (a) basic random split or (b) spatial checkerboard. Each offers benefits and drawbacks. When to use which one is really up to the user, and the choices can be configured in the, you guessed it!, the configuration file.</p>
+<section id="a-basic-random-split" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="a-basic-random-split"><span class="header-section-number">2.1</span> A basic random split</h2>
+<p>Here we do a simple random split of the data - no effort is used to consider the spatial arrangement of the data, but we do want the training and testing groups to have about the same proportion of presence-to-background ratio. In the configuration we might have a section that looks like this (we have added some comments) …</p>
+<pre><code>premodel:
+  seed: 123            #&lt;-- for reproducability
+  initial:
+    initial_split:     #&lt;-- basic random split
+      prop: 0.2        #&lt;-- ratio of testing (20%) to training (80%)
+  folds:
+    spatial_block_cv:  #&lt;-- spatial folding
+      nfolds: 5        #&lt;-- number of folds
+      offset: 1.0e-05  #&lt;-- fudge factor - just leave it
+      ngrid: 10        #&lt;-- approximate number of grid boxes (in x and y) to use for folding</code></pre>
+</section>
+<section id="setting-the-seed" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="setting-the-seed"><span class="header-section-number">2.2</span> Setting the seed</h2>
+<p>We can see the <code>folds</code> which we’ll look at later, but what is that seed thing? Strangely enough, we set a random number generators seed value so that we can reproduce those same random number at some other time. Say what? It may feel antithetical to random-ness to have it exactly repeatable.</p>
+<p>Here’s how it was explained to us. Consider the days when there were people publishing huge volumes of randomly generated number. Yep, page after page after page of columns of random integers. It was a thing!n Like phone books! Setting the seed is like specifying the page number, in our case, page 123, and to start reading off the columns of random numbers from that page. Today the books are gone, and have been replaced by algorithms, but the concept remains. It we don’t set the seed, but replace it will NULL (or ~ in the file), then the starting location is any old random page.</p>
+<p>We set the seed so that you can do trial runs between versions, but you get the same splits of data.</p>
+</section>
+<section id="initial-split-into-training-and-testing-groups" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="initial-split-into-training-and-testing-groups"><span class="header-section-number">2.3</span> Initial split into training and testing groups</h2>
+<p>Here is where you make your first choice: a basic split? or a spatial split? Each has its own benefits and draw backs. Which you chose may have much to do with the distribution of your points. Our code is set up to allow you to either basic or spatial initial split.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/sdm_sampling_initial_split.png" class="img-fluid figure-img"></p>
+<figcaption>intial_split</figcaption>
+</figure>
+</div>
+</section>
+<section id="split-training-group-into-folds" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="split-training-group-into-folds"><span class="header-section-number">2.4</span> Split training group into folds</h2>
+<p>The <strong>training data</strong> could be used to create model - algorithms would come up with a “best” fit of this data set. But it has been found that it is worth fitting the data repeatedly with slightly different data subsets, slowly building up confidence that the best fit is indeed “best”. To achieve this replication the training data is further divided into subgroups known as “folds”. Folds, like the initial groups, can be created using basic random folds or using a spatial fold. Keep it mind that it is likely that a point will be found in more than one fold if using basic random folds. The same is not true for a spatial fold where a given point can belong to just one fold. Let’s pick up the graphic from above but show what your possibile pathways are.</p>
+<p><img src="images/sdm_sampling_folds.png" class="img-fluid" alt="folds"> Here we can clearly see that either <strong>training data set</strong> can be used for basic random folding or spatial folding. Note that the testing data set, from the initial split, is not touched. For <em>Mola mola</em> we prefer to use basic random splits for the initial split followed by spatial folding. This approach seems to provide a best representation of the data in our models, but <em>Mola mola</em> is widely sampled across the domain so that may be coming into play.</p>
+<p>All of the information the software is embedded in your configuration. All you need to do to split into testing/training data and then fold your training data is in your configuration file. You</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">split_and_fold_data</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[2026-12-30 15:27:32] INFO initial split into testing/training groups 
+[2026-12-30 15:27:32] INFO mapping initial split </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[2026-12-30 15:27:34] INFO cross-fold of training data only 
+[2026-12-30 15:27:35] INFO mapping cross-folded training data </code></pre>
+</div>
+</div>
+<p>You can read your split-and-folded data back in to R. First the initial split data (just testing and training split.) What gets printed will be determined by your configuration for the initial split: basic? or spatial?</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>init <span class="ot">=</span> <span class="fu">read_initial_split</span>(cfg)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>init</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;Training/Testing/Total&gt;
+&lt;6430/1608/8038&gt;</code></pre>
+</div>
+</div>
+<p>Next you can read in your folded data. Again, what you get will depend upon the configuration… (catching the theme here?)</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>folds <span class="ot">=</span> <span class="fu">read_folds</span>(cfg)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>folds</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>#  5-fold spatial block cross-validation 
+# A tibble: 5 × 2
+  splits              id   
+  &lt;list&gt;              &lt;chr&gt;
+1 &lt;split [4955/1475]&gt; Fold1
+2 &lt;split [5178/1252]&gt; Fold2
+3 &lt;split [5315/1115]&gt; Fold3
+4 &lt;split [5163/1267]&gt; Fold4
+5 &lt;split [5110/1320]&gt; Fold5</code></pre>
+</div>
+</div>
+<p>That it for the pre-modeling steps including the initial split and the training folds. There are choices to be made, but the actual process is pretty easy.</p>
+</section>
+</section>
+<section id="building-a-workflow" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Building a workflow</h1>
+<p>This section boils down to just one step, so we’ll start with that and then dissect the innards. If you have completed your split and fold then you can simply run this..</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#cfg = build_workflow(cfg)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Whoops! You’ll note that we commented out my command. That’s because, depending upon your configuration, it can take 20 minutes or more. We have run this earlier, and now can read the result with…</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="ot">=</span> <span class="fu">read_workflow</span>(cfg)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>wflow</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 7
+  wflow_id splits              id      .metrics .notes   .predictions .workflow 
+  &lt;chr&gt;    &lt;list&gt;              &lt;chr&gt;   &lt;list&gt;   &lt;list&gt;   &lt;list&gt;       &lt;list&gt;    
+1 glm      &lt;split [6521/1887]&gt; train/… &lt;tibble&gt; &lt;tibble&gt; &lt;tibble&gt;     &lt;workflow&gt;
+2 rf       &lt;split [6521/1887]&gt; train/… &lt;tibble&gt; &lt;tibble&gt; &lt;tibble&gt;     &lt;workflow&gt;
+3 xgboost  &lt;split [6521/1887]&gt; train/… &lt;tibble&gt; &lt;tibble&gt; &lt;tibble&gt;     &lt;workflow&gt;
+4 lightgbm &lt;split [6521/1887]&gt; train/… &lt;tibble&gt; &lt;tibble&gt; &lt;tibble&gt;     &lt;workflow&gt;
+5 maxent   &lt;split [6521/1887]&gt; train/… &lt;tibble&gt; &lt;tibble&gt; &lt;tibble&gt;     &lt;workflow&gt;</code></pre>
+</div>
+</div>
+<p>There is much to unpack here! Here are some key items…</p>
+<section id="metric" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="metric"><span class="header-section-number">3.1</span> .metric</h2>
+<p>These are your results of the best run - the results from all the folds were tested with the metrics and then the best run was selected. Here we show the metrics for the best “rf” (random forest) model</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.metrics) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  .metric  .estimator .estimate .config        
+  &lt;chr&gt;    &lt;chr&gt;          &lt;dbl&gt; &lt;chr&gt;          
+1 accuracy binary         0.738 pre0_mod0_post0
+2 roc_auc  binary         0.798 pre0_mod0_post0
+3 tss_max  binary         0.481 pre0_mod0_post0</code></pre>
+</div>
+</div>
+</section>
+<section id="prediction" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="prediction"><span class="header-section-number">3.2</span> <code>.prediction</code></h2>
+<p>Here we find a table of known classes, the predicted class (<code>.pred_class</code>) and then the likelihoods of a point being presence or background. The typical threshold to determine the predicted class label, <code>.pred_class</code>, is 0.5. You can see that the first two points the algorithm predicted incorrectly as <code>.pred_presence</code> fell below the 0.5 threshold and so were labeled “background”. Ooops.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.predictions) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1,887 × 6
+   class      .pred_class .pred_presence .pred_background  .row .config        
+   &lt;fct&gt;      &lt;fct&gt;                &lt;dbl&gt;            &lt;dbl&gt; &lt;int&gt; &lt;chr&gt;          
+ 1 presence   background        0.0838              0.916     3 pre0_mod0_post0
+ 2 presence   background        0.293               0.707     5 pre0_mod0_post0
+ 3 background background        0.00938             0.991    14 pre0_mod0_post0
+ 4 background background        0.0150              0.985    22 pre0_mod0_post0
+ 5 background background        0.0221              0.978    27 pre0_mod0_post0
+ 6 background background        0.0221              0.978    37 pre0_mod0_post0
+ 7 background background        0.0232              0.977    39 pre0_mod0_post0
+ 8 background background        0.000577            0.999    43 pre0_mod0_post0
+ 9 background background        0.00712             0.993    45 pre0_mod0_post0
+10 background background        0.000197            1.000    47 pre0_mod0_post0
+# ℹ 1,877 more rows</code></pre>
+</div>
+</div>
+</section>
+<section id="workflow" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="workflow"><span class="header-section-number">3.3</span> <code>.workflow</code></h2>
+<p>The <code>.workflow</code> is a container for your model. For now the only thing useful is to print it. Notice that there may be a listing of coefficients - called hyperparmeters. These are for the best model run. Many of these maybe listed as <code>tune()</code> in your confuguration file. Once the software knows it needs to tune, it will leverage the folds to figure out the best settings for the hyperparameters.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.workflow) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>══ Workflow [trained] ══════════════════════════════════════════════════════════
+Preprocessor: Recipe
+Model: rand_forest()
+
+── Preprocessor ────────────────────────────────────────────────────────────────
+0 Recipe Steps
+
+── Model ───────────────────────────────────────────────────────────────────────
+Ranger result
+
+Call:
+ ranger::ranger(x = maybe_data_frame(x), y = y, mtry = min_cols(~3L,      x), num.trees = 1000L, min.node.size = min_rows(~40L, x),      importance = "impurity", num.threads = 1, verbose = FALSE,      seed = sample.int(10^5, 1), probability = TRUE) 
+
+Type:                             Probability estimation 
+Number of trees:                  1000 
+Sample size:                      6521 
+Number of independent variables:  9 
+Mtry:                             3 
+Target node size:                 40 
+Variable importance mode:         impurity 
+Splitrule:                        gini 
+OOB prediction error (Brier s.):  0.1874663 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="configuring-a-workflow" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Configuring a workflow</h1>
+<p>The configuration file has three sections that are used building a workflow: “model”, “metrics” and “tune_grid”.</p>
+<section id="model-section" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="model-section"><span class="header-section-number">4.1</span> Model section</h2>
+<p>The model section supplies a unique name for each model you would like to run, such as “glm” or “rf”. Below we annotate just the “rf” (random forest) section. You can look up the help for <code>?rand_forest</code> (or other functions) to get further details.</p>
+<pre><code>model:
+  glm:
+    engine: glm
+    fun: parsnip::logistic_reg
+    mode: classification
+    penalty: NULL
+    mixture: NULL
+  rf:
+    engine: ranger             #&lt;- identifies the R package supplying the model function
+    fun: parsnip::rand_forest  #&lt;- the function in the package to use, try ?rand_forest for details
+    importance: "impurity"     #&lt;- miscellaneous character argument 
+    mode: classification       #&lt;- operational mode - for use classification 
+    mtry: tune()               #&lt;- signals please autoselect (tune) me
+    trees: tune()              #&lt;- signals please autoselect (tune) me
+    min_n: tune()              #&lt;- signals please autoselect (tune) me
+  xgboost:
+    engine: xgboost
+    fun: parsnip::boost_tree
+    mode: classification
+    mtry: tune()
+    trees: tune()
+    min_n: tune()
+    tree_depth: tune()()
+    learn_rate: tune()
+    loss_reduction: tune()
+    sample_size: tune()
+    stop_iter: tune()
+  lightgbm:
+    engine: lightgbm
+    fun: parsnip::boost_tree
+    mode: classification
+    mtry: tune()
+    trees: tune()
+    min_n: tune()
+    tree_depth: tune()
+    learn_rate: tune
+    loss_reduction: tune()
+    sample_size: tune()
+    stop_iter: tune()
+  maxent:
+    engine: maxnet
+    fun: tidysdm::maxent
+    mode: classification
+    feature_classes: tune()
+    regularization_multiplier: tune()</code></pre>
+</section>
+<section id="metrics" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="metrics"><span class="header-section-number">4.2</span> Metrics</h2>
+<p>The metrics section indicates which metric measures will be used to determine the “best”model. These are the ones available to us in this course. You can learn more by seachign the help for each, for example <code>?f_meas</code>.</p>
+<pre><code>metrics:
+- roc_auc
+- tss_max
+- accuracy
+- f_meas</code></pre>
+</section>
+<section id="tune-structure" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="tune-structure"><span class="header-section-number">4.3</span> Tune structure</h2>
+<p>The <code>tune_grid()</code> is the workhorse that does all of the model building and testing. You make it work really hard (and use a lot of time) by setting <code>grid</code> to a higher number, like 10. But we don’t recommend that unless you are getting waaay deep and don’t mind waiting up past bedtime to see it finish. Allowing <code>grid</code> to remain at 5 seems to hit the sweet spot between good results and efficiency.</p>
+<pre><code>tune_grid:
+  grid: 5
+  verbose: yes</code></pre>
+</section>
+</section>
+<section id="exploring-the-collection-of-model-fit-results-workflow-building" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Exploring the collection of model fit results (workflow building)</h1>
+<p>Let’s explore the many outputs generated when you run <code>cfg = build_workflow(cfg)</code> - some are in your <code>~/data/&lt;scentific_name&gt;/&lt;version&gt;/images</code> directory while others are in your <code>~/data/&lt;scentific_name&gt;/&lt;version&gt;/data</code>. For the latter we have (generally) provided a function for reading each type of data file output. Images, on the other hand, can be viewed within you browser by simply clicking on them.</p>
+<section id="a-table-of-metrics" class="level3" data-number="5.0.1">
+<h3 data-number="5.0.1" class="anchored" data-anchor-id="a-table-of-metrics"><span class="header-section-number">5.0.1</span> A table of metrics</h3>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">=</span> <span class="fu">read_model_fit_metrics</span>(cfg)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>metrics</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 4
+  wflow_id accuracy roc_auc tss_max
+  &lt;chr&gt;       &lt;dbl&gt;   &lt;dbl&gt;   &lt;dbl&gt;
+1 glm         0.711   0.749   0.436
+2 rf          0.738   0.798   0.481
+3 xgboost     0.739   0.793   0.483
+4 lightgbm    0.728   0.780   0.456
+5 maxent      0.720   0.766   0.455</code></pre>
+</div>
+</div>
+<p>These are also plotted for you.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/model/plot_wflow_metrics.png" class="img-fluid figure-img"></p>
+<figcaption>metrics</figcaption>
+</figure>
+</div>
+</section>
+<section id="confusion-matrices-and-accuracy" class="level3" data-number="5.0.2">
+<h3 data-number="5.0.2" class="anchored" data-anchor-id="confusion-matrices-and-accuracy"><span class="header-section-number">5.0.2</span> Confusion matrices and accuracy</h3>
+<p>We can plot confusion matrices with accuracy. Accuracy is the proportion of the data that are predicted correctly. Of course, we would love to see each of these models achieve perfect accuracy, but that is the nature of modeling.</p>
+<p><img src="images/model/plot_confusion_matrix.png" class="img-fluid" alt="confmat"> ### ROC/AUC</p>
+<p>We collate plots of Receiver Operator Curves (ROC) from which the Area Under the Curve (AUC) is computed.</p>
+<p><img src="images/model/plot_roc_auc.png" class="img-fluid" alt="rocauc"> ### Variable importance</p>
+<p>Variable importance can tell us about the contribution each covariate variable makes toward the whole. It doesn’t compare between models, just within a given model. Reading the heatmap below, you would scan a given model’s row - where a variable is important to the model the coloring is bright.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/model/plot_var_imp.png" class="img-fluid figure-img"></p>
+<figcaption>varimp</figcaption>
+</figure>
+</div>
+</section>
+<section id="partial-dependence-plot" class="level3" data-number="5.0.3">
+<h3 data-number="5.0.3" class="anchored" data-anchor-id="partial-dependence-plot"><span class="header-section-number">5.0.3</span> Partial dependence plot</h3>
+<p>Partial dependence reflects the relative contribution of each variable influence over it’s full range of values. The output is a grid grid of plots showing the relative distribution of the variable (bars) as well as the relative dependence of the model on each variable (line).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/model/plot_pdp_Mola_mola_V.bs_rf.png" class="img-fluid figure-img"></p>
+<figcaption>pdp</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="recap" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Recap</h1>
+<p>We split our data into initial testing and training groups, and then we divided the training group further into folds. The manner of splitting (basic random or spatial) is left up to the user. We then built a workflow with one or more models specified in the configuration. The “best” models, after running the folds through an iterative grid of tests, are select based upon 1-4 different metrics. The final models, and predictions of testing data, are saved to a file than can be later read into R. We looked at the various diagnostic output files generated by</p>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./C04_covariates.html" class="pagination-link" aria-label="Covariates">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Covariates</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./C06_prediction.html" class="pagination-link" aria-label="Prediction">
+        <span class="nav-page-text">Prediction</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Copyright 2025, Bigelow Laboratory for Ocean Science</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

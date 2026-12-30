@@ -308,7 +308,8 @@ plot_prediction = function(x,
       stars::geom_stars(data = x[1]) + 
       ggplot2::scale_fill_viridis_c(option = colors[1], 
                                     limits = c(0,1), 
-                                    na.value = "grey50")
+                                    na.value = "grey50",
+                                    name = "HSI")
     if (!is.null(points)){
       gg = gg + 
         ggplot2::geom_sf(data = points,
@@ -320,7 +321,9 @@ plot_prediction = function(x,
     cols = c(absence = "black", presence = "orange", land = "grey50")           
     gg = ggplot2::ggplot() +
       stars::geom_stars(data = x[1]) + 
-      ggplot2::scale_fill_manual(values = cols, na.value = "grey50") 
+      ggplot2::scale_fill_manual(values = cols, 
+                                 na.value = "grey50",
+                                 name = "P/A") 
     if (!is.null(points)){
       gg = gg + 
         ggplot2::geom_sf(data = points,
@@ -332,8 +335,12 @@ plot_prediction = function(x,
   }
   
   gg = gg + 
-    ggplot2::labs(x = "Longitude", y = "Latitude",
-                  title = title) 
+    ggplot2::labs(x = "Longitude", 
+                  y = "Latitude",
+                  title = title) + 
+    ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, 
+                                                       vjust = 1, 
+                                                       hjust=1))
   
   if (!is.null(coast)) {
     gg = gg + 
@@ -393,7 +400,10 @@ plot_prediction_difference = function(x,
       stars::geom_stars(data = x[1]) + 
       colorspace::scale_fill_continuous_diverging(palette = colors,
                                                   limits = rng) +
-      labs(fill = "Diff")
+      ggplot2::labs(fill = "Diff") +
+      ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 90, 
+                                                         vjust = 1, 
+                                                         hjust=1))
     
     if (!is.null(points)){
       gg = gg + 

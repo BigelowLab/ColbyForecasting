@@ -68,7 +68,7 @@ all_count
 
 ## Thinning observations
 
-Thinning is the process we use to sub-sample observations so that they are more evenly sampled across the spatial domain. We do this to discourage accidental sampling bias. The [tidysdm package](https://evolecolgroup.github.io/tidysdm/) provides nice functions, `thin_by_cell()` and `thin_by_distance()`, that "thin" by either allowing only one observation per cell in the Brickman data or by trimming points that are too close together. 
+Thinning is the process we use to sub-sample observations so that they are more evenly sampled across the spatial domain. We do this to discourage accidental sampling bias. The [tidysdm package](https://evolecolgroup.github.io/tidysdm/) provides nice functions, `thin_by_cell()` and `thin_by_distance()`, that "thin" by either allowing only one observation per cell in the Brickman data or by trimming points that are too close together.
 
 ### Thin by cell
 We'll iterate through each month using the `mask` to define where the points fall on the grid (we could use any of the covariates as they all have the same grid of cells.)

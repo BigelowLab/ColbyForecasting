@@ -598,5 +598,115 @@
     "crumbs": [
       "Coding"
     ]
+  },
+  {
+    "objectID": "C05_models.html",
+    "href": "C05_models.html",
+    "title": "Models",
+    "section": "",
+    "text": "“All models are wrong, but some are useful.” ~ George Box\nModeling starts with a collection of observations (presence and background for us!) and ends up with a collection of coefficients that can be used with one or more formulas to make a prediction about the past (“hindcast”), the present (“nowcast”) or the future (“forecast”). We are using modeling specifically to make habitat suitability maps for select species under two climate scenarios (RCP45 and RCP85) at two different times (2055 and 2075) in the future.\nWe can choose from a number of different models: random forest “rf”, maximum entropy “maxent” or “maxnet”, boosted regression trees “brt”, general linear models “glm”, etc. The point of each is to make a mathematical representation of natural occurrences. It is important to consider what those occurrences might be - categorical like labels? likelihoods like probabilities? continuous like measurements? Here are examples of each…",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#a-basic-random-split",
+    "href": "C05_models.html#a-basic-random-split",
+    "title": "Models",
+    "section": "2.1 A basic random split",
+    "text": "2.1 A basic random split\nHere we do a simple random split of the data - no effort is used to consider the spatial arrangement of the data, but we do want the training and testing groups to have about the same proportion of presence-to-background ratio. In the configuration we might have a section that looks like this (we have added some comments) …\npremodel:\n  seed: 123            #&lt;-- for reproducability\n  initial:\n    initial_split:     #&lt;-- basic random split\n      prop: 0.2        #&lt;-- ratio of testing (20%) to training (80%)\n  folds:\n    spatial_block_cv:  #&lt;-- spatial folding\n      nfolds: 5        #&lt;-- number of folds\n      offset: 1.0e-05  #&lt;-- fudge factor - just leave it\n      ngrid: 10        #&lt;-- approximate number of grid boxes (in x and y) to use for folding",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#setting-the-seed",
+    "href": "C05_models.html#setting-the-seed",
+    "title": "Models",
+    "section": "2.2 Setting the seed",
+    "text": "2.2 Setting the seed\nWe can see the folds which we’ll look at later, but what is that seed thing? Strangely enough, we set a random number generators seed value so that we can reproduce those same random number at some other time. Say what? It may feel antithetical to random-ness to have it exactly repeatable.\nHere’s how it was explained to us. Consider the days when there were people publishing huge volumes of randomly generated number. Yep, page after page after page of columns of random integers. It was a thing!n Like phone books! Setting the seed is like specifying the page number, in our case, page 123, and to start reading off the columns of random numbers from that page. Today the books are gone, and have been replaced by algorithms, but the concept remains. It we don’t set the seed, but replace it will NULL (or ~ in the file), then the starting location is any old random page.\nWe set the seed so that you can do trial runs between versions, but you get the same splits of data.",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#initial-split-into-training-and-testing-groups",
+    "href": "C05_models.html#initial-split-into-training-and-testing-groups",
+    "title": "Models",
+    "section": "2.3 Initial split into training and testing groups",
+    "text": "2.3 Initial split into training and testing groups\nHere is where you make your first choice: a basic split? or a spatial split? Each has its own benefits and draw backs. Which you chose may have much to do with the distribution of your points. Our code is set up to allow you to either basic or spatial initial split.\n\n\n\nintial_split",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#split-training-group-into-folds",
+    "href": "C05_models.html#split-training-group-into-folds",
+    "title": "Models",
+    "section": "2.4 Split training group into folds",
+    "text": "2.4 Split training group into folds\nThe training data could be used to create model - algorithms would come up with a “best” fit of this data set. But it has been found that it is worth fitting the data repeatedly with slightly different data subsets, slowly building up confidence that the best fit is indeed “best”. To achieve this replication the training data is further divided into subgroups known as “folds”. Folds, like the initial groups, can be created using basic random folds or using a spatial fold. Keep it mind that it is likely that a point will be found in more than one fold if using basic random folds. The same is not true for a spatial fold where a given point can belong to just one fold. Let’s pick up the graphic from above but show what your possibile pathways are.\n Here we can clearly see that either training data set can be used for basic random folding or spatial folding. Note that the testing data set, from the initial split, is not touched. For Mola mola we prefer to use basic random splits for the initial split followed by spatial folding. This approach seems to provide a best representation of the data in our models, but Mola mola is widely sampled across the domain so that may be coming into play.\nAll of the information the software is embedded in your configuration. All you need to do to split into testing/training data and then fold your training data is in your configuration file. You\n\ncfg = split_and_fold_data(cfg)\n\n[2026-12-30 15:27:32] INFO initial split into testing/training groups \n[2026-12-30 15:27:32] INFO mapping initial split \n\n\n[2026-12-30 15:27:34] INFO cross-fold of training data only \n[2026-12-30 15:27:35] INFO mapping cross-folded training data \n\n\nYou can read your split-and-folded data back in to R. First the initial split data (just testing and training split.) What gets printed will be determined by your configuration for the initial split: basic? or spatial?\n\ninit = read_initial_split(cfg)\ninit\n\n&lt;Training/Testing/Total&gt;\n&lt;6430/1608/8038&gt;\n\n\nNext you can read in your folded data. Again, what you get will depend upon the configuration… (catching the theme here?)\n\nfolds = read_folds(cfg)\nfolds\n\n#  5-fold spatial block cross-validation \n# A tibble: 5 × 2\n  splits              id   \n  &lt;list&gt;              &lt;chr&gt;\n1 &lt;split [4955/1475]&gt; Fold1\n2 &lt;split [5178/1252]&gt; Fold2\n3 &lt;split [5315/1115]&gt; Fold3\n4 &lt;split [5163/1267]&gt; Fold4\n5 &lt;split [5110/1320]&gt; Fold5\n\n\nThat it for the pre-modeling steps including the initial split and the training folds. There are choices to be made, but the actual process is pretty easy.",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#metric",
+    "href": "C05_models.html#metric",
+    "title": "Models",
+    "section": "3.1 .metric",
+    "text": "3.1 .metric\nThese are your results of the best run - the results from all the folds were tested with the metrics and then the best run was selected. Here we show the metrics for the best “rf” (random forest) model\n\nwflow |&gt; filter(wflow_id == \"rf\")  |&gt; pull(.metrics) |&gt; getElement(1)\n\n# A tibble: 3 × 4\n  .metric  .estimator .estimate .config        \n  &lt;chr&gt;    &lt;chr&gt;          &lt;dbl&gt; &lt;chr&gt;          \n1 accuracy binary         0.738 pre0_mod0_post0\n2 roc_auc  binary         0.798 pre0_mod0_post0\n3 tss_max  binary         0.481 pre0_mod0_post0",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#prediction",
+    "href": "C05_models.html#prediction",
+    "title": "Models",
+    "section": "3.2 .prediction",
+    "text": "3.2 .prediction\nHere we find a table of known classes, the predicted class (.pred_class) and then the likelihoods of a point being presence or background. The typical threshold to determine the predicted class label, .pred_class, is 0.5. You can see that the first two points the algorithm predicted incorrectly as .pred_presence fell below the 0.5 threshold and so were labeled “background”. Ooops.\n\nwflow |&gt; filter(wflow_id == \"rf\")  |&gt; pull(.predictions) |&gt; getElement(1)\n\n# A tibble: 1,887 × 6\n   class      .pred_class .pred_presence .pred_background  .row .config        \n   &lt;fct&gt;      &lt;fct&gt;                &lt;dbl&gt;            &lt;dbl&gt; &lt;int&gt; &lt;chr&gt;          \n 1 presence   background        0.0838              0.916     3 pre0_mod0_post0\n 2 presence   background        0.293               0.707     5 pre0_mod0_post0\n 3 background background        0.00938             0.991    14 pre0_mod0_post0\n 4 background background        0.0150              0.985    22 pre0_mod0_post0\n 5 background background        0.0221              0.978    27 pre0_mod0_post0\n 6 background background        0.0221              0.978    37 pre0_mod0_post0\n 7 background background        0.0232              0.977    39 pre0_mod0_post0\n 8 background background        0.000577            0.999    43 pre0_mod0_post0\n 9 background background        0.00712             0.993    45 pre0_mod0_post0\n10 background background        0.000197            1.000    47 pre0_mod0_post0\n# ℹ 1,877 more rows",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#workflow",
+    "href": "C05_models.html#workflow",
+    "title": "Models",
+    "section": "3.3 .workflow",
+    "text": "3.3 .workflow\nThe .workflow is a container for your model. For now the only thing useful is to print it. Notice that there may be a listing of coefficients - called hyperparmeters. These are for the best model run. Many of these maybe listed as tune() in your confuguration file. Once the software knows it needs to tune, it will leverage the folds to figure out the best settings for the hyperparameters.\n\nwflow |&gt; filter(wflow_id == \"rf\")  |&gt; pull(.workflow) |&gt; getElement(1)\n\n══ Workflow [trained] ══════════════════════════════════════════════════════════\nPreprocessor: Recipe\nModel: rand_forest()\n\n── Preprocessor ────────────────────────────────────────────────────────────────\n0 Recipe Steps\n\n── Model ───────────────────────────────────────────────────────────────────────\nRanger result\n\nCall:\n ranger::ranger(x = maybe_data_frame(x), y = y, mtry = min_cols(~3L,      x), num.trees = 1000L, min.node.size = min_rows(~40L, x),      importance = \"impurity\", num.threads = 1, verbose = FALSE,      seed = sample.int(10^5, 1), probability = TRUE) \n\nType:                             Probability estimation \nNumber of trees:                  1000 \nSample size:                      6521 \nNumber of independent variables:  9 \nMtry:                             3 \nTarget node size:                 40 \nVariable importance mode:         impurity \nSplitrule:                        gini \nOOB prediction error (Brier s.):  0.1874663",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#model-section",
+    "href": "C05_models.html#model-section",
+    "title": "Models",
+    "section": "4.1 Model section",
+    "text": "4.1 Model section\nThe model section supplies a unique name for each model you would like to run, such as “glm” or “rf”. Below we annotate just the “rf” (random forest) section. You can look up the help for ?rand_forest (or other functions) to get further details.\nmodel:\n  glm:\n    engine: glm\n    fun: parsnip::logistic_reg\n    mode: classification\n    penalty: NULL\n    mixture: NULL\n  rf:\n    engine: ranger             #&lt;- identifies the R package supplying the model function\n    fun: parsnip::rand_forest  #&lt;- the function in the package to use, try ?rand_forest for details\n    importance: \"impurity\"     #&lt;- miscellaneous character argument \n    mode: classification       #&lt;- operational mode - for use classification \n    mtry: tune()               #&lt;- signals please autoselect (tune) me\n    trees: tune()              #&lt;- signals please autoselect (tune) me\n    min_n: tune()              #&lt;- signals please autoselect (tune) me\n  xgboost:\n    engine: xgboost\n    fun: parsnip::boost_tree\n    mode: classification\n    mtry: tune()\n    trees: tune()\n    min_n: tune()\n    tree_depth: tune()()\n    learn_rate: tune()\n    loss_reduction: tune()\n    sample_size: tune()\n    stop_iter: tune()\n  lightgbm:\n    engine: lightgbm\n    fun: parsnip::boost_tree\n    mode: classification\n    mtry: tune()\n    trees: tune()\n    min_n: tune()\n    tree_depth: tune()\n    learn_rate: tune\n    loss_reduction: tune()\n    sample_size: tune()\n    stop_iter: tune()\n  maxent:\n    engine: maxnet\n    fun: tidysdm::maxent\n    mode: classification\n    feature_classes: tune()\n    regularization_multiplier: tune()",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#metrics",
+    "href": "C05_models.html#metrics",
+    "title": "Models",
+    "section": "4.2 Metrics",
+    "text": "4.2 Metrics\nThe metrics section indicates which metric measures will be used to determine the “best”model. These are the ones available to us in this course. You can learn more by seachign the help for each, for example ?f_meas.\nmetrics:\n- roc_auc\n- tss_max\n- accuracy\n- f_meas",
+    "crumbs": [
+      "Models"
+    ]
+  },
+  {
+    "objectID": "C05_models.html#tune-structure",
+    "href": "C05_models.html#tune-structure",
+    "title": "Models",
+    "section": "4.3 Tune structure",
+    "text": "4.3 Tune structure\nThe tune_grid() is the workhorse that does all of the model building and testing. You make it work really hard (and use a lot of time) by setting grid to a higher number, like 10. But we don’t recommend that unless you are getting waaay deep and don’t mind waiting up past bedtime to see it finish. Allowing grid to remain at 5 seems to hit the sweet spot between good results and efficiency.\ntune_grid:\n  grid: 5\n  verbose: yes",
+    "crumbs": [
+      "Models"
+    ]
   }
 ]

@@ -70,6 +70,7 @@ select_obs_and_background = function(cfg,
   obsbkg = fun(cfg, extra_name = extra_name, ...)
   if (cfg$verbose) log_info("mapping observations and background")
   gg = map_obsbkg(cfg, x = obsbkg, extra_name = extra_name, save_file = TRUE)
+  gg = map_obsbkg(cfg, x = obsbkg, interval = "all", extra_name = extra_name, save_file = TRUE)
   
   
   invisible(cfg)
@@ -250,15 +251,19 @@ read_obsbkg = function(cfg, extra_name = NULL){
 map_obsbkg = function(cfg,
                        x = read_obsbkg(cfg),
                        save_file = TRUE,
-                       extra_name = NULL){
-  #' Map observations and background or month 
+                       extra_name = NULL,
+                       interval = c("month", "all")[1],
+                       theme = ifelse(interval == "month", ggplot2::theme_bw, ggplot2::theme_gray)){
+  #' Map observations and background by month or all
   #' 
   #' @param cfg configuration list
   #' @param x data frame of the data to map
+  #' @param interval chr, one of "month" (default) or "all"
   #' @param save_file logical, if TRUE then save the file disk in 
   #'    <species>/<version>/map_<interval>.png
   #' @param extra_name NA (or NULL) of character, something to add to the filename, by default
   #'   nothing is added, but use this to add, say, "thinned" or whatever
+  #' @param theme NULL or a ggplot2 theme
   #' @return, ggplot2 object
   #' 
   coast = read_coastline()
@@ -269,17 +274,23 @@ map_obsbkg = function(cfg,
     ggokabeito::scale_fill_okabe_ito() +  # <-- colorblind friendly for N Record
     ggplot2::geom_sf(data = coast, col = "orange")  + 
     ggplot2::labs(x = NULL, y = NULL, 
-                  title = sprintf("%s %s", cfg$scientificname, cfg$version)) +   
-    ggplot2::theme_bw() +  # <- make a simple white background 
-    ggplot2::theme(axis.text.x = ggplot2::element_text(angle=90, vjust=.5, hjust=1)) + 
-    ggplot2::facet_wrap(~month)
+                  title = sprintf("%s %s", cfg$scientificname, cfg$version)) + 
+    
+    ggplot2::theme(axis.text.x = ggplot2::element_text(angle=90, vjust=.5, hjust=1)) 
+  
+  if (!is.null(theme)) gg = gg + theme()
+  
+  if (interval[1] == "month"){
+    gg = gg + ggplot2::facet_wrap(~month)
+  }
   
   if(save_file){
     path =  data_path(scientific_name(cfg$scientificname), cfg$version, "images") |>
       make_path()
-    ofile = file.path(path, ifelse(is_nullna(extra_name[1]), 
-                                   "map_obsbkg_month.png",
-                                   sprintf("map_obsbkg_%s.png", extra_name[1])))
+    ofile = file.path(path, sprintf("map_obsbkg_%s.png", interval[1]))
+    if (!is.null(extra_name) && !is.na(extra_name)) {
+      ofile = sub(".png", paste0("_", extra_name, ".png"))
+    }
     ggplot2::ggsave(ofile, plot = gg, width = 8, height = 8)
   }
   gg
