@@ -99,8 +99,6 @@ if (any(ix)){
   stop("Please be sure that project directory has the name 'ColbyForecasting' in your home directory")
 }
 
-if (devmode) (cat("devmode: ", ROOT_PROJECT_PATH, "\n"))
-
 # Next we check the 'functions' directory for ".R" files and source those
 for (f in list.files(file.path(ROOT_PROJECT_PATH, "functions"), 
                      pattern = glob2rx("*.R"), full.names = TRUE)) {

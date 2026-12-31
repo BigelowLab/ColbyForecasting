@@ -151,7 +151,7 @@ wflow |> filter(wflow_id == "rf")  |> pull(.workflow) |> getElement(1)
 
 The configuration file has three sections that are used building a workflow: "model", "metrics" and "tune_grid". 
 
-## Model section
+## Model section in the configuration
 
 The model section supplies a unique name for each model you would like to run, such as "glm" or "rf".  Below we annotate just the "rf" (random forest) section.  You can look up the help for `?rand_forest` (or other functions) to get further details.
 
@@ -244,24 +244,24 @@ These are also plotted for you.
 
 We can plot confusion matrices with accuracy. Accuracy is the proportion of the data that are predicted correctly.  Of course, we would love to see each of these models achieve perfect accuracy, but that is the nature of modeling. 
 
-![confmat](images/model/plot_confusion_matrix.png)
+![confmat](~/data/Mola_mola/v1.00/images/plot_confusion_matrix.png)
 ### ROC/AUC
 
 We collate plots of Receiver Operator Curves (ROC) from which the Area Under the Curve (AUC) is computed.
 
-![rocauc](images/model/plot_roc_auc.png)
+![rocauc](~/data/Mola_mola/v1.00/images/plot_roc_auc.png)
 ### Variable importance
 
 Variable importance can tell us about the contribution each covariate variable makes toward the whole.  It doesn't compare between models, just within a given model.  Reading the heatmap below, you would scan a given model's row - where a variable is important to the model the coloring is bright.
 
-![varimp](images/model/plot_var_imp.png)
+![varimp](~/data/Mola_mola/v1.00/images/plot_var_imp.png)
 
 
 ### Partial dependence plot
 
 Partial dependence reflects the relative contribution of each variable influence over it's full range of values.  The output is a grid grid of plots showing the relative distribution of the variable (bars) as well as the relative dependence of the model on each variable (line). 
 
-![pdp](images/model/plot_pdp_Mola_mola_V.bs_rf.png)
+![pdp](~/data/Mola_mola/v1.00/images/plot_pdp_Mola_mola_v1.00_rf.png)
 
 # Recap
 

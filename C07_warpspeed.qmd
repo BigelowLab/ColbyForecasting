@@ -1,0 +1,86 @@
+---
+title: "Warpspeed"
+format: html
+---
+
+*"Efficiency is doing things right; effectiveness is doing the right things.*" ~ [Peter Drucker](https://en.wikipedia.org/wiki/Peter_Drucker)
+
+We can get computers to do funny things - sometimes the *wrong things* if we program them to do them. Whoops! On the pther hand, computers can make redundant tasks easier, relieving us of the tedium of mundane repetitive tasks. Ecology and statistics marry the coolness of studying ecosystems with the coolness of coding. 
+
+We offer two things, a function and a script, to speed you work along. OK, it won't be warp speed, but they should make getting your work done easier. Each of these leverage "piping" which is a way to connect the output of one function to the inout of the next.  It requires less typing than is usually needed, and makes for a very readable bit of code.
+
+# Piping
+
+Piping is a short-hand for passing a value into the **first** argument of a function without having to explicitly type that. Now "argument" and "parameter" and "input" all have the same meaning. They are values accepted by a function. Here's a graphic that shows a simple function, `foody()` that accepts 3 arguments: `x`, `y` and `snack`.  In the upper row we show how you might call the function with your own values for `x`, `y` and `snack`.  What willl the `foody()` function return to you?
+
+![pipes](images/pipes.png)
+
+The middle line shows the way you might call that function in the classical coding way. Weirdly, the output gets stored in the variable on the left, while we think of most things we read (in English at least) flowing to the right. What we we say? Ours is a language that has us drive on parkways and park on driveways.
+
+The last line shows how you might set that up in a piped system - in fact we invoke (call) the function twice.  Suppose x starts out with the value 10... what will be the final output?
+
+We have created thhe function below if you want to test it out.
+
+```{r foody}
+foody = function(x, y = 3, snack = "chocolate"){
+     r = x + y
+     cat("snack is:", snack, "\n")
+     return(r)
+}
+```
+
+# Piping the configuration
+
+Once you have species data and a version configuration in hand you can run through a number of of steps using pipes. Below is an example in which the configuration is passed from one function to the next.  The final function outputs the original configuration, which is strangely assigned at the left hand side of the equation.  Awkward but super readable and easy!  All of the arguments needed for each function are found in the configuration, so we can strip it down to a simple clean set of steps. It's almost like reading a sentence.
+
+```
+cfg = cfg |>
+  select_obs_and_background() |>  
+  extract_obsbkg_env() |>
+  split_model_data() |>
+  build_workflow() |>
+  build_prediction()
+```
+
+# A function to run this pipeline
+
+We offer a simple function to allow you to run all of these steps in one step - which is called a wrapper in coding speak.
+
+```
+cfg = run_all(cfg)
+```
+
+Check out the help for `?run_all`, and if you are feeling like run a bunch of versions see `?run_all_multiple`.
+
+# A script to run all in the background
+
+We also off a script that you can run in the shell terminal (not to be confused with R's console). You can open a shell terminal from within RStudio.
+
+The script is called boringly `run_version.R`, but it is not a function.  It is a script which is meant to run from top-to-bottom without the user interacting with it or otherwise mucking about. You simply set it off and come back when it is done.  You would invoke the script from a shell terminal like this.
+
+```
+Rscript ~/ColbyForecasting/scripts/run_version.R --scientificname 'Mola mola' --version v1.00
+```
+
+Note that *Mola mola* is two words so it must be quoted (single!)  The help for this script isn't accessible within R like the R functions we use.  Instead you can call the function with the `--help` argument.
+
+```
+Rscript ~/ColbyForecasting/scripts/run_version.R --help
+# usage: run_version.R [--] [--help] [--scientificname SCIENTIFICNAME] [--version VERSION]
+# 
+# Run a species-version through model building and prediction
+# 
+# flags:
+#   -h, --help            show this help message and exit
+# 
+# optional arguments:
+#   -s, --scientificname  the species [default: Mola mola]
+#   -v, --version         the version [default: v1.00]
+```
+
+In theory, you can invoke multiple shell terminals and have concurrent runs of this script - one for each version.  But keep in mind that the server for this class maybe be too limited for lots of people doing that at the same time. So, tread with care or do your work at 4am.  Or both!
+
+# Oh, about the warpspeed thing 
+
+Using pipes, the `run_all()` function or the script doesn't make the software run faster... it just looks prettier and feels simpler. We liked the name warpspeed because it is often a word uttered at the same time someone says, "make it so!"  
+
