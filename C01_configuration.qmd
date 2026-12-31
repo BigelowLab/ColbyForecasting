@@ -29,7 +29,7 @@ cfg = cfg_template(species = "sunfish",
 
 You could print the list, `cfg`, right away with `print(cfg)` or just typing `cfg`,but it may look messy. A tidier way to display a complicated object like a list is to use the `str()` function which helps reveal the structure of the list - not just its contents.
 
-```{r srt()}
+```{r str}
 str(cfg)
 ```
 

@@ -42,7 +42,7 @@ website:
       - text: Prediction
         href: C06_prediction.qmd
       - text: Warpspeed
-        href: C06_warpspeed.qmd
+        href: C07_warpspeed.qmd
       - text: About
         href: about.qmd
     tools:

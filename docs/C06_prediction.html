@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./about.html" rel="next">
+<link href="./C07_warpspeed.html" rel="next">
 <link href="./C05_models.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
@@ -213,6 +213,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./C07_warpspeed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Warpspeed</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./about.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">About</span></a>
   </div>
@@ -271,11 +277,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 data-number="1"><span class="header-section-number">1</span> Setup</h1>
 <p>As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu <code>File &gt; Recent Projects</code>. We’ll load a configuration, too.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"setup.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>devmode:  /mnt/ecocast/projects/ColbyForecasting/ColbyForecasting </code></pre>
-</div>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_config</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"setup.R"</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_config</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Recall that we have Brickman’s environmental data for three different intervals: current (present), 2055 and 2075. For the latter two we have climate model data for two different scenarios: RCP4.5 (“RCP 4.5 is the most probable baseline scenario (no climate policies) taking into account the exhaustible character of non-renewable fuels.” - <a href="https://sos.noaa.gov/catalog/datasets/climate-model-temperature-change-rcp-45-2006-2100/">see</a>) and RCP8.5 (“RCP8.5 was generally taken as the basis for worst-case climate change scenarios”. - <a href="https://en.wikipedia.org/wiki/Representative_Concentration_Pathway">see</a>).</p>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -296,21 +299,21 @@ Note
 <h1 data-number="2"><span class="header-section-number">2</span> Build predictions</h1>
 <p>You can build predictions in one go for all of the scenario-interval combinations.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">build_prediction</span>(cfg,</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">what =</span> <span class="fu">c</span>(<span class="st">"PRESENT-PRESENT-mon"</span>,</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2055-mon"</span>,</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2075-mon"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">build_prediction</span>(cfg,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>                       <span class="at">what =</span> <span class="fu">c</span>(<span class="st">"PRESENT-PRESENT-mon"</span>,</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2055-mon"</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2075-mon"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 10:51:12] INFO reading workflows 
-[2026-12-31 10:51:12] INFO reading covariate data 
-[2026-12-31 10:51:12] INFO building and saving predictions 
-[2026-12-31 10:51:12] INFO predicting PRESENT-PRESENT-mon </code></pre>
+<pre><code>[2026-12-31 13:06:06] INFO reading workflows 
+[2026-12-31 13:06:06] INFO reading covariate data 
+[2026-12-31 13:06:06] INFO building and saving predictions 
+[2026-12-31 13:06:06] INFO predicting PRESENT-PRESENT-mon </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 10:51:44] INFO predicting RCP85-2055-mon </code></pre>
+<pre><code>[2026-12-31 13:06:35] INFO predicting RCP85-2055-mon </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 10:52:11] INFO predicting RCP85-2075-mon </code></pre>
+<pre><code>[2026-12-31 13:07:02] INFO predicting RCP85-2075-mon </code></pre>
 </div>
 </div>
 <p>And read them back, alas, just one at a time. Note here that we are reading back the prediction for the “PRESENT” interval - this is our baseline. You can think of this a a nowcast… what the model thinks is the distribution of the species today(ish). You can easily read other predictions by altering the value of the <code>what</code> argument.</p>
@@ -320,8 +323,8 @@ Note
 <section id="reading-in-the-prediction-as-data" class="level2" data-number="3.1">
 <h2 data-number="3.1" class="anchored" data-anchor-id="reading-in-the-prediction-as-data"><span class="header-section-number">3.1</span> Reading in the prediction as data</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>current <span class="ot">=</span> <span class="fu">read_prediction</span>(cfg, <span class="at">what =</span> <span class="st">"PRESENT-PRESENT-mon"</span>)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>current</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>current <span class="ot">=</span> <span class="fu">read_prediction</span>(cfg, <span class="at">what =</span> <span class="st">"PRESENT-PRESENT-mon"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>current</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>stars object with 3 dimensions and 5 attributes
 attribute(s):
@@ -345,7 +348,7 @@ month    1  12     NA       NA     NA    NA Jan,...,Dec    </code></pre>
 <h3 data-number="3.2.1" class="anchored" data-anchor-id="make-you-own-plot"><span class="header-section-number">3.2.1</span> Make you own plot</h3>
 <p>You can plot one model’s prediction suite at a time.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction</span>(current[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction</span>(current[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -361,8 +364,8 @@ month    1  12     NA       NA     NA    NA Jan,...,Dec    </code></pre>
 <p><img src="~/data/Mola_mola/v1.00/images/prediction_PRESENT-PRESENT-mon_rf.png" class="img-fluid" alt="prediction_PRESENT-PRESENT-mon_rf.png"> ### Plot predictions as a presence-absence map</p>
 <p>We can also plot a presence/absence labeled map, but keep in mind it is just a thresholded version of the above where “presence” means <code>prediction &gt;= 0.5</code>. Of course, you can select other values to threshold the habitat suitability scores.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>current_pres_abs <span class="ot">=</span> <span class="fu">threshold_prediction</span>(current, <span class="at">threshold =</span> <span class="fl">0.5</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction</span>(current_pres_abs[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>current_pres_abs <span class="ot">=</span> <span class="fu">threshold_prediction</span>(current, <span class="at">threshold =</span> <span class="fl">0.5</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction</span>(current_pres_abs[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -373,11 +376,11 @@ month    1  12     NA       NA     NA    NA Jan,...,Dec    </code></pre>
 </div>
 <p>We don’t automatically save those to file, but you could using the <code>ggsave</code> command.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>gg <span class="ot">=</span> <span class="fu">plot_prediction</span>(current_pres_abs[<span class="st">'rf'</span>])</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"~/data/Mola_mola/v1.00/images/threshold_PRESENT-PRESENT-mon.png"</span>,</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">plot =</span> gg,</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>gg <span class="ot">=</span> <span class="fu">plot_prediction</span>(current_pres_abs[<span class="st">'rf'</span>])</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggsave</span>(<span class="st">"~/data/Mola_mola/v1.00/images/threshold_PRESENT-PRESENT-mon.png"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>       <span class="at">plot =</span> gg,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">width =</span> <span class="dv">8</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">height =</span> <span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Of course, you will want to edit that file name to suit your own needs.</p>
 </section>
@@ -387,9 +390,9 @@ month    1  12     NA       NA     NA    NA Jan,...,Dec    </code></pre>
 <h1 data-number="4"><span class="header-section-number">4</span> Differences (the change in distributions)</h1>
 <p>Seeing the predicted distributions themselves is interesting, and an additional nuanced view is to see the <strong>change</strong> in distributution over time. For example, it would be cool to see how the distribution changes from the present conditions to, say, RCP8.5 in 2075. We already have the present prediction loaded as <code>current</code>, so let’s load the same for RCP8.5 in 2075, and then subtract them.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>rcp85_2075 <span class="ot">=</span> <span class="fu">read_prediction</span>(cfg, <span class="at">what =</span> <span class="st">"RCP85-2075-mon"</span>)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>change <span class="ot">=</span> rcp85_2075 <span class="sc">-</span> current</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>change</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>rcp85_2075 <span class="ot">=</span> <span class="fu">read_prediction</span>(cfg, <span class="at">what =</span> <span class="st">"RCP85-2075-mon"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>change <span class="ot">=</span> rcp85_2075 <span class="sc">-</span> current</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>change</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>stars object with 3 dimensions and 5 attributes
 attribute(s):
@@ -415,7 +418,7 @@ month    1  12     NA       NA     NA    NA Jan,...,Dec    </code></pre>
 <p>You can see that the values of the change now range from negative to positive values. In fact, since each prediction map ranges from 0 to 1, then each difference map could possibly range from -1 to 1. Negative values mean that conditions are less suitable compared to today(ish), while positive values indicate that conditions are more suitable than today(ish). Values near zero mean no or little change in suitability.</p>
 <p>Here we plot the change for just the random forest model.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction_difference</span>(change[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_prediction_difference</span>(change[<span class="st">'rf'</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div>
 <figure class="figure">
@@ -868,8 +871,8 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./about.html" class="pagination-link" aria-label="About">
-        <span class="nav-page-text">About</span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./C07_warpspeed.html" class="pagination-link" aria-label="Warpspeed">
+        <span class="nav-page-text">Warpspeed</span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>

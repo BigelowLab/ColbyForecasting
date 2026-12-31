@@ -213,6 +213,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./C07_warpspeed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Warpspeed</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./about.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">About</span></a>
   </div>
@@ -243,7 +249,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#configuring-a-workflow" id="toc-configuring-a-workflow" class="nav-link" data-scroll-target="#configuring-a-workflow"><span class="header-section-number">4</span> Configuring a workflow</a>
   <ul class="collapse">
-  <li><a href="#model-section" id="toc-model-section" class="nav-link" data-scroll-target="#model-section"><span class="header-section-number">4.1</span> Model section</a></li>
+  <li><a href="#model-section-in-the-configuration" id="toc-model-section-in-the-configuration" class="nav-link" data-scroll-target="#model-section-in-the-configuration"><span class="header-section-number">4.1</span> Model section in the configuration</a></li>
   <li><a href="#metrics" id="toc-metrics" class="nav-link" data-scroll-target="#metrics"><span class="header-section-number">4.2</span> Metrics</a></li>
   <li><a href="#tune-structure" id="toc-tune-structure" class="nav-link" data-scroll-target="#tune-structure"><span class="header-section-number">4.3</span> Tune structure</a></li>
   </ul></li>
@@ -303,9 +309,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu <code>File &gt; Recent Projects</code>.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">"setup.R"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>devmode:  /mnt/ecocast/projects/ColbyForecasting/ColbyForecasting </code></pre>
-</div>
 </div>
 </section>
 <section id="splitting-your-data---a-premodeling-step" class="level1" data-number="2">
@@ -314,8 +317,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Believe it or not, we’ll subsequently divide the training data into subgroups called “folds”. We don’t do that with the testing data. The training data folds are used to automatically fine tune the various parameters to be set for each model type - these are called “hyper-parameters”. It sounds fancy, but really it’s just like an experienced carpenter knowing which tools to choose, and an experienced chef knowing the best proportions. Each could finish the job at hand using the standard/default tools and ingredients, but having accumulated experience they each are able to make better choices. That’s exactly how we are using the folds, it’s like gaining experience by repeating the task but each time havign a slightly different training data set. More on this later, but first lets’ make the initial split into testing and training data.</p>
 <p>Let’s reload the configuration list, the observation-background data (with environmental covariates!) and get started.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_configuration</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">read_obsbkg_env</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">read_configuration</span>(<span class="at">scientificname =</span> <span class="st">"Mola mola"</span>, <span class="at">version =</span> <span class="st">"v1.00"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> <span class="fu">read_obsbkg_env</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Splitting can be done in one of two ways (in this course): (a) basic random split or (b) spatial checkerboard. Each offers benefits and drawbacks. When to use which one is really up to the user, and the choices can be configured in the, you guessed it!, the configuration file.</p>
 <section id="a-basic-random-split" class="level2" data-number="2.1">
@@ -354,39 +357,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><img src="images/sdm_sampling_folds.png" class="img-fluid" alt="folds"> Here we can clearly see that either <strong>training data set</strong> can be used for basic random folding or spatial folding. Note that the testing data set, from the initial split, is not touched. For <em>Mola mola</em> we prefer to use basic random splits for the initial split followed by spatial folding. This approach seems to provide a best representation of the data in our models, but <em>Mola mola</em> is widely sampled across the domain so that may be coming into play.</p>
 <p>All of the information the software is embedded in your configuration. All you need to do to split into testing/training data and then fold your training data is in your configuration file. You</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">split_and_fold_data</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">split_and_fold_data</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 10:52:57] INFO initial split into testing/training groups 
-[2026-12-31 10:52:57] INFO mapping initial split </code></pre>
+<pre><code>[2026-12-31 13:07:45] INFO initial split into testing/training groups 
+[2026-12-31 13:07:45] INFO mapping initial split </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 10:52:58] INFO cross-fold of training data only 
-[2026-12-31 10:53:00] INFO mapping cross-folded training data </code></pre>
+<pre><code>[2026-12-31 13:07:46] INFO cross-fold of training data only 
+[2026-12-31 13:07:47] INFO mapping cross-folded training data </code></pre>
 </div>
 </div>
 <p>You can read your split-and-folded data back in to R. First the initial split data (just testing and training split.) What gets printed will be determined by your configuration for the initial split: basic? or spatial?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>init <span class="ot">=</span> <span class="fu">read_initial_split</span>(cfg)</span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>init</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>init <span class="ot">=</span> <span class="fu">read_initial_split</span>(cfg)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>init</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;Training/Testing/Total&gt;
-&lt;6416/1604/8020&gt;</code></pre>
+&lt;6408/1602/8010&gt;</code></pre>
 </div>
 </div>
 <p>Next you can read in your folded data. Again, what you get will depend upon the configuration… (catching the theme here?)</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>folds <span class="ot">=</span> <span class="fu">read_folds</span>(cfg)</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>folds</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>folds <span class="ot">=</span> <span class="fu">read_folds</span>(cfg)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>folds</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>#  5-fold spatial block cross-validation 
 # A tibble: 5 × 2
   splits              id   
   &lt;list&gt;              &lt;chr&gt;
-1 &lt;split [4945/1471]&gt; Fold1
-2 &lt;split [5170/1246]&gt; Fold2
-3 &lt;split [5349/1067]&gt; Fold3
-4 &lt;split [5122/1294]&gt; Fold4
-5 &lt;split [5078/1338]&gt; Fold5</code></pre>
+1 &lt;split [4870/1538]&gt; Fold1
+2 &lt;split [4953/1455]&gt; Fold2
+3 &lt;split [5353/1055]&gt; Fold3
+4 &lt;split [5173/1235]&gt; Fold4
+5 &lt;split [5284/1124]&gt; Fold5</code></pre>
 </div>
 </div>
 <p>That it for the pre-modeling steps including the initial split and the training folds. There are choices to be made, but the actual process is pretty easy.</p>
@@ -396,12 +399,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 data-number="3"><span class="header-section-number">3</span> Building a workflow</h1>
 <p>This section boils down to just one step, so we’ll start with that and then dissect the innards. If you have completed your split and fold then you can simply run this..</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">#cfg = build_workflow(cfg)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">#cfg = build_workflow(cfg)</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Whoops! You’ll note that we commented out my command. That’s because, depending upon your configuration, it can take 20 minutes or more. We have run this earlier, and now can read the result with…</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="ot">=</span> <span class="fu">read_workflow</span>(cfg)</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>wflow</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="ot">=</span> <span class="fu">read_workflow</span>(cfg)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>wflow</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 7
   wflow_id splits              id      .metrics .notes   .predictions .workflow 
@@ -418,7 +421,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="3.1" class="anchored" data-anchor-id="metric"><span class="header-section-number">3.1</span> .metric</h2>
 <p>These are your results of the best run - the results from all the folds were tested with the metrics and then the best run was selected. Here we show the metrics for the best “rf” (random forest) model</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.metrics) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.metrics) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 3 × 4
   .metric  .estimator .estimate .config        
@@ -433,7 +436,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="3.2" class="anchored" data-anchor-id="prediction"><span class="header-section-number">3.2</span> <code>.prediction</code></h2>
 <p>Here we find a table of known classes, the predicted class (<code>.pred_class</code>) and then the likelihoods of a point being presence or background. The typical threshold to determine the predicted class label, <code>.pred_class</code>, is 0.5. You can see that the first two points the algorithm predicted incorrectly as <code>.pred_presence</code> fell below the 0.5 threshold and so were labeled “background”. Ooops.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.predictions) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.predictions) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1,887 × 6
    class      .pred_class .pred_presence .pred_background  .row .config        
@@ -456,7 +459,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 data-number="3.3" class="anchored" data-anchor-id="workflow"><span class="header-section-number">3.3</span> <code>.workflow</code></h2>
 <p>The <code>.workflow</code> is a container for your model. For now the only thing useful is to print it. Notice that there may be a listing of coefficients - called hyperparmeters. These are for the best model run. Many of these maybe listed as <code>tune()</code> in your confuguration file. Once the software knows it needs to tune, it will leverage the folds to figure out the best settings for the hyperparameters.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.workflow) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>wflow <span class="sc">|&gt;</span> <span class="fu">filter</span>(wflow_id <span class="sc">==</span> <span class="st">"rf"</span>)  <span class="sc">|&gt;</span> <span class="fu">pull</span>(.workflow) <span class="sc">|&gt;</span> <span class="fu">getElement</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>══ Workflow [trained] ══════════════════════════════════════════════════════════
 Preprocessor: Recipe
@@ -487,8 +490,8 @@ OOB prediction error (Brier s.):  0.1874663 </code></pre>
 <section id="configuring-a-workflow" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Configuring a workflow</h1>
 <p>The configuration file has three sections that are used building a workflow: “model”, “metrics” and “tune_grid”.</p>
-<section id="model-section" class="level2" data-number="4.1">
-<h2 data-number="4.1" class="anchored" data-anchor-id="model-section"><span class="header-section-number">4.1</span> Model section</h2>
+<section id="model-section-in-the-configuration" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="model-section-in-the-configuration"><span class="header-section-number">4.1</span> Model section in the configuration</h2>
 <p>The model section supplies a unique name for each model you would like to run, such as “glm” or “rf”. Below we annotate just the “rf” (random forest) section. You can look up the help for <code>?rand_forest</code> (or other functions) to get further details.</p>
 <pre><code>model:
   glm:
@@ -559,8 +562,8 @@ OOB prediction error (Brier s.):  0.1874663 </code></pre>
 <section id="a-table-of-metrics" class="level3" data-number="5.0.1">
 <h3 data-number="5.0.1" class="anchored" data-anchor-id="a-table-of-metrics"><span class="header-section-number">5.0.1</span> A table of metrics</h3>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">=</span> <span class="fu">read_model_fit_metrics</span>(cfg)</span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>metrics</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>metrics <span class="ot">=</span> <span class="fu">read_model_fit_metrics</span>(cfg)</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>metrics</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 4
   wflow_id accuracy roc_auc tss_max
@@ -583,13 +586,13 @@ OOB prediction error (Brier s.):  0.1874663 </code></pre>
 <section id="confusion-matrices-and-accuracy" class="level3" data-number="5.0.2">
 <h3 data-number="5.0.2" class="anchored" data-anchor-id="confusion-matrices-and-accuracy"><span class="header-section-number">5.0.2</span> Confusion matrices and accuracy</h3>
 <p>We can plot confusion matrices with accuracy. Accuracy is the proportion of the data that are predicted correctly. Of course, we would love to see each of these models achieve perfect accuracy, but that is the nature of modeling.</p>
-<p><img src="images/model/plot_confusion_matrix.png" class="img-fluid" alt="confmat"> ### ROC/AUC</p>
+<p><img src="~/data/Mola_mola/v1.00/images/plot_confusion_matrix.png" class="img-fluid" alt="confmat"> ### ROC/AUC</p>
 <p>We collate plots of Receiver Operator Curves (ROC) from which the Area Under the Curve (AUC) is computed.</p>
-<p><img src="images/model/plot_roc_auc.png" class="img-fluid" alt="rocauc"> ### Variable importance</p>
+<p><img src="~/data/Mola_mola/v1.00/images/plot_roc_auc.png" class="img-fluid" alt="rocauc"> ### Variable importance</p>
 <p>Variable importance can tell us about the contribution each covariate variable makes toward the whole. It doesn’t compare between models, just within a given model. Reading the heatmap below, you would scan a given model’s row - where a variable is important to the model the coloring is bright.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/model/plot_var_imp.png" class="img-fluid figure-img"></p>
+<p><img src="~/data/Mola_mola/v1.00/images/plot_var_imp.png" class="img-fluid figure-img"></p>
 <figcaption>varimp</figcaption>
 </figure>
 </div>
@@ -599,7 +602,7 @@ OOB prediction error (Brier s.):  0.1874663 </code></pre>
 <p>Partial dependence reflects the relative contribution of each variable influence over it’s full range of values. The output is a grid grid of plots showing the relative distribution of the variable (bars) as well as the relative dependence of the model on each variable (line).</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/model/plot_pdp_Mola_mola_V.bs_rf.png" class="img-fluid figure-img"></p>
+<p><img src="~/data/Mola_mola/v1.00/images/plot_pdp_Mola_mola_v1.00_rf.png" class="img-fluid figure-img"></p>
 <figcaption>pdp</figcaption>
 </figure>
 </div>
