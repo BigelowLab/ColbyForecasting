@@ -286,24 +286,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>List of 14
- $ species            : chr "sunfish"
- $ scientificname     : chr "Mola mola"
- $ version            : chr "v1.00"
- $ notes              : chr "uses non-spatial subsampling"
- $ verbose            : logi TRUE
- $ bbox               : Named num [1:4] -74.9 -65 38.8 46
+ $ species         : chr "sunfish"
+ $ scientificname  : chr "Mola mola"
+ $ version         : chr "v1.00"
+ $ notes           : chr "uses non-spatial subsampling"
+ $ verbose         : logi TRUE
+ $ bbox            : Named num [1:4] -74.9 -65 38.8 46
   ..- attr(*, "names")= chr [1:4] "xmin" "xmax" "ymin" "ymax"
- $ obs_filter_fun     : chr "mola_filter"
- $ point_selection_fun: chr "basic_obs_and_background_selection"
- $ thinning           :List of 3
+ $ obs_filter_fun  : chr "mola_filter"
+ $ point_selection::List of 2
+  ..$ fun  : chr "basic_obs_and_background_selection"
+  ..$ n_per: chr "month"
+ $ thinning        :List of 4
   ..$ thin_by_cell: logi TRUE
   ..$ thin_by_dist: logi TRUE
   ..$ distance    : int 6000
- $ covariates         :List of 3
+  ..$ bias_map    : logi TRUE
+ $ covariates      :List of 3
   ..$ transform_fun: chr "basic_covariate_transform"
   ..$ names        : chr [1:9] "depth" "month" "SST" "MLD" ...
   ..$ log_me       : chr [1:2] "depth" "Xbtm"
- $ premodel           :List of 3
+ $ premodel        :List of 3
   ..$ seed   : int 123
   ..$ initial:List of 1
   .. ..$ initial_split:List of 1
@@ -313,7 +316,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   .. .. ..$ nfolds: int 5
   .. .. ..$ offset: num 1e-05
   .. .. ..$ ngrid : int 10
- $ model              :List of 5
+ $ model           :List of 5
   ..$ glm     :List of 5
   .. ..$ engine : chr "glm"
   .. ..$ fun    : chr "parsnip::logistic_reg"
@@ -358,8 +361,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   .. ..$ mode                     : chr "classification"
   .. ..$ feature_classes          : chr "tune()"
   .. ..$ regularization_multiplier: chr "tune()"
- $ metrics            : chr [1:4] "roc_auc" "tss_max" "accuracy" "fmeas"
- $ tune_grid          :List of 2
+ $ metrics         : chr [1:3] "roc_auc" "tss_max" "accuracy"
+ $ tune_grid       :List of 2
   ..$ grid   : int 5
   ..$ verbose: logi TRUE</code></pre>
 </div>

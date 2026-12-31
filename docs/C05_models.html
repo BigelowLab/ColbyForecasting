@@ -356,12 +356,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="cell">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">split_and_fold_data</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-30 15:27:32] INFO initial split into testing/training groups 
-[2026-12-30 15:27:32] INFO mapping initial split </code></pre>
+<pre><code>[2026-12-31 10:52:57] INFO initial split into testing/training groups 
+[2026-12-31 10:52:57] INFO mapping initial split </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-30 15:27:34] INFO cross-fold of training data only 
-[2026-12-30 15:27:35] INFO mapping cross-folded training data </code></pre>
+<pre><code>[2026-12-31 10:52:58] INFO cross-fold of training data only 
+[2026-12-31 10:53:00] INFO mapping cross-folded training data </code></pre>
 </div>
 </div>
 <p>You can read your split-and-folded data back in to R. First the initial split data (just testing and training split.) What gets printed will be determined by your configuration for the initial split: basic? or spatial?</p>
@@ -370,7 +370,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>init</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>&lt;Training/Testing/Total&gt;
-&lt;6430/1608/8038&gt;</code></pre>
+&lt;6416/1604/8020&gt;</code></pre>
 </div>
 </div>
 <p>Next you can read in your folded data. Again, what you get will depend upon the configuration… (catching the theme here?)</p>
@@ -382,11 +382,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 # A tibble: 5 × 2
   splits              id   
   &lt;list&gt;              &lt;chr&gt;
-1 &lt;split [4955/1475]&gt; Fold1
-2 &lt;split [5178/1252]&gt; Fold2
-3 &lt;split [5315/1115]&gt; Fold3
-4 &lt;split [5163/1267]&gt; Fold4
-5 &lt;split [5110/1320]&gt; Fold5</code></pre>
+1 &lt;split [4945/1471]&gt; Fold1
+2 &lt;split [5170/1246]&gt; Fold2
+3 &lt;split [5349/1067]&gt; Fold3
+4 &lt;split [5122/1294]&gt; Fold4
+5 &lt;split [5078/1338]&gt; Fold5</code></pre>
 </div>
 </div>
 <p>That it for the pre-modeling steps including the initial split and the training folds. There are choices to be made, but the actual process is pretty easy.</p>

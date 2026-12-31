@@ -301,16 +301,16 @@ Note
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2055-mon"</span>,</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>                                <span class="st">"RCP85-2075-mon"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 09:57:29] INFO reading workflows 
-[2026-12-31 09:57:29] INFO reading covariate data 
-[2026-12-31 09:57:29] INFO building and saving predictions 
-[2026-12-31 09:57:29] INFO predicting PRESENT-PRESENT-mon </code></pre>
+<pre><code>[2026-12-31 10:51:12] INFO reading workflows 
+[2026-12-31 10:51:12] INFO reading covariate data 
+[2026-12-31 10:51:12] INFO building and saving predictions 
+[2026-12-31 10:51:12] INFO predicting PRESENT-PRESENT-mon </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 09:57:59] INFO predicting RCP85-2055-mon </code></pre>
+<pre><code>[2026-12-31 10:51:44] INFO predicting RCP85-2055-mon </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 09:58:25] INFO predicting RCP85-2075-mon </code></pre>
+<pre><code>[2026-12-31 10:52:11] INFO predicting RCP85-2075-mon </code></pre>
 </div>
 </div>
 <p>And read them back, alas, just one at a time. Note here that we are reading back the prediction for the “PRESENT” interval - this is our baseline. You can think of this a a nowcast… what the model thinks is the distribution of the species today(ish). You can easily read other predictions by altering the value of the <code>what</code> argument.</p>
