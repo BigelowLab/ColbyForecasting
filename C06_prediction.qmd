@@ -2,125 +2,104 @@
 title: "Prediction"
 ---
 
-> It's tough to make predictions, especially about the future.
-> ~ Yogi Berra
+*"It's tough to make predictions, especially about the future."* ~ [Yogi Berra](https://en.wikipedia.org/wiki/Yogi_Berra)
 
-Finally we come to the end product of forecasting: prediction. This last step is actually fairly simple, given a recipe and model (now bundled in a `workflow` container). We want to predict across the entire domain of our Brickman data set. You may recall that we are able to read these arrays, display them and extract point data from them. But we haven't used them *en mass* as a variable yet.
+Finally we come to the end product of forecasting: prediction. This last step is actually fairly simple - you provide a configuration, a year and state the climate scenario - the software makes a prediction. 
 
 # Setup
 
-As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu `File > Recent Projects`. 
+As always, we start by running our setup function. Start RStudio/R, and reload your project with the menu `File > Recent Projects`.  We'll load a configuration, too.
 
 ```{r setup}
 source("setup.R")
+cfg = read_config(scientificname = "Mola mola", version = "v1.00")
 ```
 
-# Load the Brickman data
+Recall that we have Brickman's environmental data for three different intervals: current (present), 2055 and 2075.  For the latter two we have climate model data for two different scenarios: RCP4.5 ("RCP 4.5 is the most probable baseline scenario (no climate policies) taking into account the exhaustible character of non-renewable fuels." - [see](https://sos.noaa.gov/catalog/datasets/climate-model-temperature-change-rcp-45-2006-2100/)) and RCP8.5 ("RCP8.5 was generally taken as the basis for worst-case climate change scenarios". - [see](https://en.wikipedia.org/wiki/Representative_Concentration_Pathway)).  
 
-We are going to make a prediction about the present, which means it something akin to a [nowcast](https://en.wikipedia.org/wiki/Nowcasting_(economics)). 
-
-```{r load_covar}
-cfg = read_configuration(scientificname = "Mola mola",
-                         version = "v1", 
-                         path = data_path("models"))
-db = brickman_database()
-db = brickman_database()
-present_conditions = read_brickman(db |> filter(scenario == "PRESENT", 
-                                                interval == "mon"),
-                       add = c("depth", "month"),
-                       log_me = "depth") |>
-  select(all_of(cfg$keep_vars))
-```
-
-# Load the workflow
-
-We read the model information we created last time.
-
-```{r load_workflow}
-model_fits = read_model_fit(filename = "Mola_mola-v1-model_fits")
-model_fits
-```
-
-
-# Make a prediction
-
-First we shall make a "nowcast" which is just a prediction of the current environmental conditions. 
-
-## Nowcast
-
-First make the prediction using `predict_stars()`.  The function yields a `stars` array object that has one attribute (variable) for each row in the `model_fits` table. We simply provide the covariates (predictor variables) and the fu nction takes care of the rest.
-
-```{r nowcast}
-nowcast = predict_stars(model_fits, present_conditions)
-nowcast
-```
-Now we can plot what is often called a "habitat suitability index" (hsi) map. We can 
-
-```{r plot_nowcast_maxent, warning = FALSE}
-plot_prediction(nowcast['default_btree'])
-```
-
-We can also plot a presence/absence labeled map, but keep in mind it is just a thresholded version of the above where "presence" means `prediction >= 0.5`. Of course, you can select other values to threshold the habitat suitablility scores.
-
-```{r plot_class_labels, warning = FALSE}
-pa_nowcast = threshold_prediction(nowcast)
-plot_prediction(pa_nowcast['default_btree'])
-```
-
-## Forecast
-
-Now let's try our hand at forecasting - let's try RCP85 in 2075.  First we load those parameters, then run the prediction and plot.
-
-```{r load_2075_RCP85, warning = FALSE}
-covars_rcp85_2075 = read_brickman(db |> filter(scenario == "RCP85", 
-                                               year == 2075, 
-                                               interval == "mon"),
-                                  add = c("depth", "month")) |>
-  select(all_of(cfg$keep_vars))
-```
-
-```{r forecast}
-forecast_2075 = predict_stars(model_fits, covars_rcp85_2075)
-forecast_2075
-```
-
-```{r plot_forecast, warning = FALSE}
-plot_prediction(forecast_2075['default_btree'])
-```
-
-
-:::{.callout-note}
-Don't forget that [there are other ways](https://github.com/BigelowLab/ColbyForecasting/wiki/Spatial) to plot array based spatial data.
+::: {.callout-note}
+It is important to know that RCP8.5 is considered to be [implausible](https://www.nytimes.com/2026/05/18/climate/trump-global-warming-truth-social.html) now. This means that it is unlikely that RCP8.5 will be realized because of recent emission trends, advances in renewables and policy changes.
 :::
 
-## Save the predictions
 
-It's easy to save the predictions (and read then back with `read_prediction()`).
+# Build predictions
 
-```{r save_pred}
-# make sure the output directory exists
-path = make_path("predictions")
-
-write_prediction(nowcast,
-                 scientificname = cfg$scientificname,
-                 version = cfg$version,
-                 year = "CURRENT",
-                 scenario = "CURRENT")
-write_prediction(forecast_2075,
-                 scientificname = cfg$scientificname,
-                 version = cfg$version,
-                 year = "2075",
-                 scenario = "RCP85")
+You can build predictions in one go for all of the scenario-interval combinations.
+```{r build_prediction}
+cfg = build_prediction(cfg,
+                       what = c("PRESENT-PRESENT-mon",
+                                "RCP85-2055-mon",
+                                "RCP85-2075-mon"))
 ```
+And read them back, alas, just one at a time. Note here that we are reading back the prediction for the "PRESENT" interval - this is our baseline.  You can think of this a a nowcast... what the model thinks is the distribution of the species today(ish).  You can easily read other predictions by altering the value of the `what` argument.
+
+# Examining the predictions
+
+## Reading in the prediction as data
+
+```{r read_prediction}
+current = read_prediction(cfg, what = "PRESENT-PRESENT-mon")
+current
+```
+
+## Plot predictions
+
+### Make you own plot
+
+You can plot one model's prediction suite at a time.
+
+```{r plot_prediction}
+plot_prediction(current['rf'])
+```
+
+### Use the ones on file
+
+But we have also prepared the same with more detailed labels in your `~/data/<scientific_name>/<version>/images` directory.  Here's the same output but with the extra labels.
+
+![prediction_PRESENT-PRESENT-mon_rf.png](~/data/Mola_mola/v1.00/images/prediction_PRESENT-PRESENT-mon_rf.png)
+### Plot predictions as a presence-absence map
+
+We can also plot a presence/absence labeled map, but keep in mind it is just a thresholded version of the above where "presence" means `prediction >= 0.5`. Of course, you can select other values to threshold the habitat suitability scores.
+
+```{r plot_prediction_threshold}
+current_pres_abs = threshold_prediction(current, threshold = 0.5)
+plot_prediction(current_pres_abs['rf'])
+```
+We don't automatically save those to file, but you could using the `ggsave` command.
+
+```{r ggsave}
+gg = plot_prediction(current_pres_abs['rf'])
+ggsave("~/data/Mola_mola/v1.00/images/threshold_PRESENT-PRESENT-mon.png",
+       plot = gg,
+       width = 8,
+       height = 8)
+```
+
+Of course, you will want to edit that file name to suit your own needs.
+
+# Differences (the change in distributions)
+
+Seeing the predicted distributions themselves is interesting, and an additional nuanced view is to see the **change** in distributution over time.  For example, it would be cool to see how the distribution changes from the present conditions to, say, RCP8.5 in 2075.  We already have the present prediction loaded as `current`, so let's load the same for RCP8.5 in 2075, and then subtract them.
+
+```{r rcp8.5_2075}
+rcp85_2075 = read_prediction(cfg, what = "RCP85-2075-mon")
+change = rcp85_2075 - current
+change
+```
+You can see that the values of the change now range from negative to positive values. In fact, since each prediction map ranges from 0 to 1, then each difference map could possibly range from -1 to 1.  Negative values mean that conditions are less suitable compared to today(ish), while positive values indicate that conditions are more suitable than today(ish). Values near zero mean no or little change in suitability.  
+
+Here we plot the change for just the random forest model.
+```{r plot_difference}
+plot_prediction_difference(change['rf'])
+```
+
+As with the prediction maps, we have automatically prepared difference maps for you. Those files have names that start with "difference_" in your version's `images` directory.  They have more detailed labels, but are otherwise the same.
+
+![difference_RCP85-2075-mon_PRESENT-PRESENT-mon_rf.png](~/data/Mola_mola/v1.00/images/difference_RCP85-2075-mon_PRESENT-PRESENT-mon_rf.png)
+
 
 # Recap
 
-We made both a nowcast and a predictions using previously saved model fits. Contrary to Yogi Berra's claim, it's actually pretty easy to predict the future.  Perhaps more challenging is to interpret the prediction.  We bundled these together to make time series plots, and we saved the predicted values.
+We made both a nowcast and future predictions using previously saved model fits. We read these predictions back into R, and plotted them as raw suitability scores as well as threshold maps. We computed the change in suitability by subtracting (future minus present), and made maps of these predicted changes. 
 
-# Coding Assignment
-
-::: {.callout-note appearance="simple"}
-For each each climate scenario create a monthly forecast (so that's three time periods: PRESENT, 2055 and 2075 and three scenarios CURRENT, RCP45, RCP85) and save each to in your `predictions` directory.  In the end you should have 5 files saved (one for PRESENT and two each for 2055 and 2075).
-
-Do the same for your second species.  Ohhh, perhaps this a good time for another R markdown or R script to keep it all straight?
-:::
+Contrary to Yogi Berra's claim, it's actually pretty easy to predict the future.  Perhaps more challenging is to interpret the prediction.

@@ -708,5 +708,35 @@
     "crumbs": [
       "Models"
     ]
+  },
+  {
+    "objectID": "C06_prediction.html",
+    "href": "C06_prediction.html",
+    "title": "Prediction",
+    "section": "",
+    "text": "“It’s tough to make predictions, especially about the future.” ~ Yogi Berra\nFinally we come to the end product of forecasting: prediction. This last step is actually fairly simple - you provide a configuration, a year and state the climate scenario - the software makes a prediction.",
+    "crumbs": [
+      "Prediction"
+    ]
+  },
+  {
+    "objectID": "C06_prediction.html#reading-in-the-prediction-as-data",
+    "href": "C06_prediction.html#reading-in-the-prediction-as-data",
+    "title": "Prediction",
+    "section": "3.1 Reading in the prediction as data",
+    "text": "3.1 Reading in the prediction as data\n\ncurrent = read_prediction(cfg, what = \"PRESENT-PRESENT-mon\")\ncurrent\n\nstars object with 3 dimensions and 5 attributes\nattribute(s):\n                 Min.    1st Qu.    Median      Mean   3rd Qu.      Max.  NA's\nglm       0.070936859 0.35912997 0.6325141 0.6212659 0.8899734 0.9999186 59796\nrf        0.000000000 0.05836742 0.3116271 0.3446432 0.5977455 0.9577318 59796\nxgboost   0.004434159 0.03106451 0.5098980 0.3786893 0.6489788 0.8904476 59796\nlightgbm  0.481038804 0.53048846 0.7051474 0.7200915 0.8817310 0.9403620 59796\nmaxent    0.008003720 0.10122503 0.4435711 0.4025952 0.6761771 0.8434664 59796\ndimension(s):\n      from  to offset    delta refsys point      values x/y\nx        1 121 -74.93  0.08226 WGS 84 FALSE        NULL [x]\ny        1  89  46.08 -0.08226 WGS 84 FALSE        NULL [y]\nmonth    1  12     NA       NA     NA    NA Jan,...,Dec",
+    "crumbs": [
+      "Prediction"
+    ]
+  },
+  {
+    "objectID": "C06_prediction.html#plot-predictions",
+    "href": "C06_prediction.html#plot-predictions",
+    "title": "Prediction",
+    "section": "3.2 Plot predictions",
+    "text": "3.2 Plot predictions\n\n3.2.1 Make you own plot\nYou can plot one model’s prediction suite at a time.\n\nplot_prediction(current['rf'])\n\n\n\n\n\n\n\n\n\n\n3.2.2 Use the ones on file\nBut we have also prepared the same with more detailed labels in your ~/data/&lt;scientific_name&gt;/&lt;version&gt;/images directory. Here’s the same output but with the extra labels.\n ### Plot predictions as a presence-absence map\nWe can also plot a presence/absence labeled map, but keep in mind it is just a thresholded version of the above where “presence” means prediction &gt;= 0.5. Of course, you can select other values to threshold the habitat suitability scores.\n\ncurrent_pres_abs = threshold_prediction(current, threshold = 0.5)\nplot_prediction(current_pres_abs['rf'])\n\n\n\n\n\n\n\n\nWe don’t automatically save those to file, but you could using the ggsave command.\n\ngg = plot_prediction(current_pres_abs['rf'])\nggsave(\"~/data/Mola_mola/v1.00/images/threshold_PRESENT-PRESENT-mon.png\",\n       plot = gg,\n       width = 8,\n       height = 8)\n\nOf course, you will want to edit that file name to suit your own needs.",
+    "crumbs": [
+      "Prediction"
+    ]
   }
 ]

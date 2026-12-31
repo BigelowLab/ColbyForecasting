@@ -3,6 +3,8 @@ title: "About"
 format: html
 ---
 
+*"The future ain't what it used to be."* ~ [Yogi Berra](https://en.wikipedia.org/wiki/Yogi_Berra)
+
 Brought to you by the [Tandy Center for Ocean Forecasting](https://www.bigelow.org/services/ocean-forecasting/) at [Bigelow Laboratory for Ocean Science](https://www.bigelow.org) and [Colby College](https://www.colby.edu/).
 
 # Contacts
@@ -11,15 +13,24 @@ Brought to you by the [Tandy Center for Ocean Forecasting](https://www.bigelow.o
 
 [Ben Tupper](mailto:btupper@bigelow.org)
 
-Raising questions or issues: If you have a question, start a new "issue" on [the github issues tab](https://github.com/BigelowLab/ColbyForecasting/issues).  If a question has been posed by another, and you think you can help with the answer then please feel free to respond. 
+
+## Raising questions or issues: 
+
++ via github 
+
+If you have a question, start a new "issue" on [the github issues tab](https://github.com/BigelowLab/ColbyForecasting/issues).  If a question has been posed by another, and you think you can help with the answer then please feel free to respond. 
+
++ by email
+
+Feel free to schedule time to meet (likely virtually) for general help or to answer specific questions. Reach us by email (above).
 
 # Website
 
-We built the website using [quarto](https://quarto.org/) which is perfect for transforming [RMarkdown](https://rmarkdown.rstudio.com/ pages into a website with minimal investment. See this [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Quarto) if you would like to add your work to you own fork of the class repository.
+We built the website using [quarto](https://quarto.org/) which is perfect for transforming [RMarkdown](https://rmarkdown.rstudio.com/) pages into a website with minimal investment. See this [wiki page](https://github.com/BigelowLab/ColbyForecasting/wiki/Quarto) if you would like to add your work to you own fork of the class repository.
 
 # Acknowledgments
 
-Our thanks to [Omi Johnson](https://github.com/oj713) and [Kyle Oliveira](https://github.com/kolive4) for very welcome guidance on using [Tidymodels](https://www.tidymodels.org/).
+Our thanks to [Omi Johnson](https://github.com/oj713) and [Kyle Oliveira](https://github.com/kolive4) for very welcome guidance on using [Tidymodels](https://www.tidymodels.org/). Thanks also to previous students who have provided us will very helpful feedback, bug reports and guidance.
 
 # Data sources
 
@@ -33,3 +44,5 @@ Our thanks to the contributors and authors of [Gulf of Maine 2050: Visioning Reg
 
 
 Our thanks to hundreds of authors and contributors of [R packages](https://cran.r-project.org/web/packages/available_packages_by_name.html) who make their work freely available so that we may advance our own work.
+
+Our thanks to the authors and maintainers of [tidysdm](https://evolecolgroup.github.io/tidysdm/index.html) - a package for species distribution modeling. The tools and tutorials they provide have been instrumental to our successes.
