@@ -15,11 +15,11 @@ Piping is a short-hand for passing a value into the **first** argument of a func
 
 ![pipes](images/pipes.png)
 
-The middle line shows the way you might call that function in the classical coding way. Weirdly, the output gets stored in the variable on the left, while we think of most things we read (in English at least) flowing to the right. What we we say? Ours is a language that has us drive on parkways and park on driveways.
+The middle line shows the way you might call that function in the classical coding way. Weirdly, the output gets stored in the variable on the left, while we think of most things we read (in English at least) flowing to the right. What can we say? Ours is a language that has us drive on parkways and park on driveways.
 
 The last line shows how you might set that up in a piped system - in fact we invoke (call) the function twice.  Suppose x starts out with the value 10... what will be the final output?
 
-We have created thhe function below if you want to test it out.
+We have created the function below if you want to test it out.
 
 ```{r foody}
 foody = function(x, y = 3, snack = "chocolate"){
@@ -78,7 +78,7 @@ Rscript ~/ColbyForecasting/scripts/run_version.R --help
 #   -v, --version         the version [default: v1.00]
 ```
 
-In theory, you can invoke multiple shell terminals and have concurrent runs of this script - one for each version.  But keep in mind that the server for this class maybe be too limited for lots of people doing that at the same time. So, tread with care or do your work at 4am.  Or both!
+In theory, you can invoke multiple shell terminals and have concurrent runs of this script - one for each version.  But keep in mind that the server for this class maybe be too limited for lots of people doing many runs at the same time. So, tread with care or do your work at 4am.  Or both!
 
 # Oh, about the warpspeed thing 
 

@@ -72,7 +72,7 @@ if (!dir.exists(ROOT_DATA_PATH)) {
   ok = dir.create(ROOT_DATA_PATH, recursive = TRUE)
 }
 
-if (!all(c("brickman", "buoys", "coastline") %in% dir(ROOT_DATA_PATH))){
+if (!all(c("brickman", "buoys", "coastline", "config") %in% dir(ROOT_DATA_PATH))){
   ok = unzip("/opt/ColbyForecasting_data.zip",
              exdir = ROOT_DATA_PATH,
              junkpaths = FALSE)

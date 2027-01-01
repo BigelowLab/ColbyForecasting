@@ -481,14 +481,14 @@ y    1  89  46.08 -0.08226 WGS 84 FALSE [y]</code></pre>
  1 Jan       5
  2 Feb      13
  3 Mar      11
- 4 Apr      71
- 5 May     159
- 6 Jun     332
- 7 Jul     374
- 8 Aug     428
- 9 Sep     239
+ 4 Apr      69
+ 5 May     161
+ 6 Jun     333
+ 7 Jul     373
+ 8 Aug     424
+ 9 Sep     238
 10 Oct     185
-11 Nov     100
+11 Nov     103
 12 Dec      15</code></pre>
 </div>
 </div>
@@ -523,7 +523,7 @@ Gendaken experiment
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>nback_month</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec 
-  5  13  11  71 159 332 374 428 239 185 100  15 </code></pre>
+  5  13  11  69 161 333 373 424 238 185 103  15 </code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>nback_year <span class="ot">=</span> <span class="fu">mean</span>(thin_by_dist_count<span class="sc">$</span>n) <span class="sc">|&gt;</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">round</span>()</span>
@@ -558,25 +558,25 @@ Gendaken experiment
 <span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3864 features and 2 fields
+<pre><code>Simple feature collection with 3860 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.80943 ymin: 38.84118 xmax: -65.00391 ymax: 45.54306
+Bounding box:  xmin: -74.89169 ymin: 38.84118 xmax: -65.00391 ymax: 45.4608
 Geodetic CRS:  WGS 84
-# A tibble: 3,864 × 3
+# A tibble: 3,860 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence       (-71.989 39.668)
- 2 Jan   presence   (-67.79617 42.75941)
+ 1 Jan   presence   (-69.62994 43.65584)
+ 2 Jan   presence       (-71.989 39.668)
  3 Jan   presence         (-71.31 41.49)
- 4 Jan   presence   (-69.62994 43.65584)
- 5 Jan   presence   (-72.05151 39.07928)
- 6 Jan   background (-70.61397 40.27818)
- 7 Jan   background (-67.07663 43.32194)
- 8 Jan   background  (-72.5883 40.60724)
- 9 Jan   background (-67.40569 42.91062)
-10 Jan   background (-66.66531 39.12649)
-# ℹ 3,854 more rows</code></pre>
+ 4 Jan   presence   (-72.05151 39.07928)
+ 5 Jan   presence   (-67.79617 42.75941)
+ 6 Jan   background (-65.51362 42.33478)
+ 7 Jan   background (-65.18456 39.94913)
+ 8 Jan   background (-71.76567 39.20875)
+ 9 Jan   background  (-66.9121 42.91062)
+10 Jan   background (-69.54454 41.34761)
+# ℹ 3,850 more rows</code></pre>
 </div>
 </div>
 <p>A quick tally of the class by month confirms that our <code>nback_month</code> points is used consistently every month. Of course, we don’t have to have it that way.</p>
@@ -593,10 +593,10 @@ Geodetic CRS:  WGS 84
  4 Feb   background    13
  5 Mar   presence      11
  6 Mar   background    11
- 7 Apr   presence      71
- 8 Apr   background    71
- 9 May   presence     159
-10 May   background   159
+ 7 Apr   presence      69
+ 8 Apr   background    69
+ 9 May   presence     161
+10 May   background   161
 # ℹ 14 more rows</code></pre>
 </div>
 </div>
@@ -648,25 +648,25 @@ Geodetic CRS:  WGS 84
 <span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">factor</span>(month, <span class="at">levels =</span> month.abb)) </span>
 <span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>obsbkg </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Simple feature collection with 3864 features and 2 fields
+<pre><code>Simple feature collection with 3860 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
 Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
 Geodetic CRS:  WGS 84
-# A tibble: 3,864 × 3
+# A tibble: 3,860 × 3
    month class                  geometry
  * &lt;fct&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1 Jan   presence       (-71.989 39.668)
- 2 Jan   presence   (-67.79617 42.75941)
+ 1 Jan   presence   (-69.62994 43.65584)
+ 2 Jan   presence       (-71.989 39.668)
  3 Jan   presence         (-71.31 41.49)
- 4 Jan   presence   (-69.62994 43.65584)
- 5 Jan   presence   (-72.05151 39.07928)
- 6 Jan   background (-68.88643 40.44271)
- 7 Jan   background (-67.81701 43.48647)
- 8 Jan   background (-68.80417 42.25251)
- 9 Jan   background (-67.89927 42.58157)
-10 Jan   background  (-69.8736 43.23968)
-# ℹ 3,854 more rows</code></pre>
+ 4 Jan   presence   (-72.05151 39.07928)
+ 5 Jan   presence   (-67.79617 42.75941)
+ 6 Jan   background  (-68.9687 43.73326)
+ 7 Jan   background (-65.59588 41.34761)
+ 8 Jan   background (-67.15889 40.52497)
+ 9 Jan   background  (-70.44945 40.6895)
+10 Jan   background (-72.75283 40.52497)
+# ℹ 3,850 more rows</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -693,10 +693,10 @@ Geodetic CRS:  WGS 84
  4 Feb   background    13
  5 Mar   presence      11
  6 Mar   background    11
- 7 Apr   presence      71
- 8 Apr   background    71
- 9 May   presence     159
-10 May   background   159
+ 7 Apr   presence      69
+ 8 Apr   background    69
+ 9 May   presence     161
+10 May   background   161
 # ℹ 14 more rows</code></pre>
 </div>
 </div>
@@ -718,10 +718,10 @@ background_selection:
 <div class="cell">
 <div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>cfg <span class="ot">=</span> <span class="fu">select_obs_and_background</span>(cfg)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 13:09:03] INFO selecting with basic_obs_and_background_selection() </code></pre>
+<pre><code>[2027-01-01 12:34:25] INFO selecting with basic_obs_and_background_selection() </code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[2026-12-31 13:09:11] INFO mapping observations and background </code></pre>
+<pre><code>[2027-01-01 12:34:34] INFO mapping observations and background </code></pre>
 </div>
 </div>
 <p>… which will create a file called <code>~/data/&lt;scientific_name&gt;/&lt;version&gt;/data/obsbkg.gpkg</code>. You can read this into an R variable like shown below. There isn’t much in it other than a class lable, the month and the spatial info.</p>
@@ -732,21 +732,21 @@ background_selection:
 <pre><code>Simple feature collection with 8022 features and 2 fields
 Geometry type: POINT
 Dimension:     XY
-Bounding box:  xmin: -74.70772 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
+Bounding box:  xmin: -74.72716 ymin: 38.84118 xmax: -65.00391 ymax: 45.1333
 Geodetic CRS:  WGS 84
 # A tibble: 8,022 × 3
    month class                      geom
  * &lt;dbl&gt; &lt;fct&gt;               &lt;POINT [°]&gt;
- 1     1 presence   (-67.79617 42.75941)
- 2     1 presence   (-69.62994 43.65584)
+ 1     1 presence   (-69.62994 43.65584)
+ 2     1 presence   (-72.05151 39.07928)
  3     1 presence       (-71.989 39.668)
- 4     1 presence   (-72.05151 39.07928)
- 5     1 presence         (-71.31 41.49)
- 6     1 background  (-70.7785 40.36045)
- 7     1 background (-68.80417 43.48647)
- 8     1 background (-67.57021 40.77176)
- 9     1 background (-67.48795 44.06232)
-10     1 background (-67.07663 41.92346)
+ 4     1 presence         (-71.31 41.49)
+ 5     1 presence   (-67.79617 42.75941)
+ 6     1 background   (-68.0638 43.4042)
+ 7     1 background (-71.51887 40.03139)
+ 8     1 background (-70.69624 42.82836)
+ 9     1 background (-68.47512 43.56873)
+10     1 background (-67.81701 43.98005)
 # ℹ 8,012 more rows</code></pre>
 </div>
 </div>
