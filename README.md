@@ -82,18 +82,12 @@ This schedule has built-in flexibility. Changes will be noted.
 
 - Lecture: Ocean Science / Gulf of Maine Primer
 
-- Episodic Future Thinking for the Gulf of Maine
+- Activity: Episodic Future Thinking for the Gulf of Maine
 
 - Discussion: [Forecast
   cards](https://docs.google.com/spreadsheets/d/19dHtW6VxCXAzko9deqdjYOKp_4KQO96rSsBxxxeN8Yc/edit?gid=0#gid=0)
   and [Table 1 in this
   paper](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/RecordEtal2025inreview.pdf)
-
-- R Tutorial:
-  [Coding](https://bigelowlab.github.io/ColbyForecasting/C00_coding.html)
-
-- R Tutorial:
-  [Observations](https://bigelowlab.github.io/ColbyForecasting/C01_observations.html)
 
 - Reading assignment for next time: Monday we have a panel with three early career scientists who work on forecasting. Each will give a presentation of their work. You assignment is to read these papers ahead of time and to ask at least one question during the question session.[Ross 2021](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Ross2021.pdf)
 [Helmuth 2002](https://github.com/BigelowLab/ColbyForecasting/blob/main/reading/Helmuth2002.pdf)
@@ -143,7 +137,14 @@ in future decades.
 ### 12. Thursdsay Jan 28
 
 
+### Old
 
+
+- R Tutorial:
+  [Coding](https://bigelowlab.github.io/ColbyForecasting/C00_coding.html)
+
+- R Tutorial:
+  [Observations](https://bigelowlab.github.io/ColbyForecasting/C01_observations.html)
 
 
 ### 3. Monday Jan 12
