@@ -136,6 +136,7 @@ in future decades.
 
 ### 12. Thursdsay Jan 28
 
+- Exam
 
 ### Old
 
@@ -278,10 +279,11 @@ Other resources of interest:
 
 ## **GRADING**
 
-- Class discussions 10%
-- Coding Tutorials and Assignments 30%
+- Class discussions 20%
+- Assignments and class work 30%
 - Final presentation 20%
-- Final Project 40%
+- Final project 20%
+- Exam 10%
 
 ## **ATTENDANCE**
 
